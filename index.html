@@ -15,6 +15,9 @@
     button.list-btn { background: #4b5563; }
     button.del-btn { background: #dc2626; width: auto; padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.4rem; }
     button:disabled { background: #9ca3af; cursor: not-allowed; }
+    .paste-zone { border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 8px; padding: 1.2rem; text-align: center; color: #1d4ed8; margin-bottom: 0.8rem; cursor: pointer; }
+    .paste-zone.has-file { border-color: #34d399; background: #ecfdf5; color: #065f46; }
+    #imgPreview { max-width: 100%; max-height: 260px; margin-top: 0.6rem; border-radius: 6px; display: none; }
     .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
     .word-item:last-child { border-bottom: none; }
     .status { font-size: 0.9rem; color: #374151; background: #f3f4f6; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; }
@@ -35,14 +38,19 @@
   </div>
 
   <div class="card">
-    <h3>1. 上傳文件抽取單字</h3>
-    <div class="field">
-      <label>選擇 PDF 或圖片（JPG / PNG / WebP）</label>
-      <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+    <h3>1. 上傳或貼上文件抽取單字</h3>
+
+    <!-- 支援直接貼上圖片的區塊 -->
+    <div id="pasteZone" class="paste-zone" onclick="document.getElementById('fileInput').click()">
+      <div id="pasteHint">📋 直接按 <strong>Command + V</strong>（或 Ctrl + V）貼上截圖，或點擊此處選擇 PDF / 圖片</div>
+      <img id="imgPreview" alt="預覽圖片" />
     </div>
+
+    <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(this.files[0])" />
+
     <button id="extractBtn" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
     <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將下方抽取結果存入 MySQL</button>
-    <p id="statusBox" class="status">準備就緒</p>
+    <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
     <div id="previewList"></div>
   </div>
 
@@ -54,8 +62,8 @@
 
   <script>
     let latestExtractedData = null;
+    let selectedFile = null; // 統一儲存「手動選擇」或「剪貼簿貼上」的檔案
 
-    // 自動記憶網址與密碼在瀏覽器 localStorage，手機打開不用每次重輸入
     const baseUrlInput = document.getElementById("baseUrl");
     const secretInput = document.getElementById("secret");
     baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
@@ -73,6 +81,42 @@
       return headers;
     }
 
+    // 處理檔案選取或貼上後的預覽顯示
+    function handleFileSelect(file) {
+      if (!file) return;
+      selectedFile = file;
+      const pasteZone = document.getElementById("pasteZone");
+      const pasteHint = document.getElementById("pasteHint");
+      const imgPreview = document.getElementById("imgPreview");
+
+      pasteZone.classList.add("has-file");
+      pasteHint.textContent = `✅ 已載入：${file.name || "剪貼簿截圖"} (${(file.size / 1024).toFixed(1)} KB)`;
+
+      if (file.type.startsWith("image/")) {
+        imgPreview.src = URL.createObjectURL(file);
+        imgPreview.style.display = "inline-block";
+      } else {
+        imgPreview.style.display = "none";
+      }
+    }
+
+    // 監聽整個網頁的「貼上 (Paste)」事件
+    window.addEventListener("paste", (event) => {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+
+      for (const item of items) {
+        if (item.type.startsWith("image/")) {
+          const blob = item.getAsFile();
+          // 幫剪貼簿截圖補上標準檔名與副檔名（例如 pasted_image.png）
+          const ext = item.type.split("/")[1] || "png";
+          const file = new File([blob], `pasted_image.${ext}`, { type: item.type });
+          handleFileSelect(file);
+          break;
+        }
+      }
+    });
+
     function renderWords(containerId, words, allowDelete = false) {
       const container = document.getElementById(containerId);
       if (!words || words.length === 0) {
@@ -89,15 +133,14 @@
     }
 
     async function extractWords() {
-      const file = document.getElementById("fileInput").files[0];
       const statusBox = document.getElementById("statusBox");
       const extractBtn = document.getElementById("extractBtn");
       const saveBtn = document.getElementById("saveBtn");
 
-      if (!file) return alert("請先選擇 PDF 或圖片檔案！");
+      if (!selectedFile) return alert("請先貼上截圖，或點擊上方藍色框選擇 PDF / 圖片！");
 
       const formData = new FormData();
-      formData.append("file", file);
+      formData.append("file", selectedFile);
 
       extractBtn.disabled = true;
       saveBtn.disabled = true;
