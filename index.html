@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocuVocabulary AI 德文單字本</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2937; }
+    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; }
+    .field { margin-bottom: 0.9rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
+    input, button { width: 100%; padding: 0.6rem; box-sizing: border-box; font-size: 1rem; border-radius: 6px; border: 1px solid #d1d5db; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 0.4rem; }
+    button.save-btn { background: #059669; }
+    button.list-btn { background: #4b5563; }
+    button.del-btn { background: #dc2626; width: auto; padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.4rem; }
+    button:disabled { background: #9ca3af; cursor: not-allowed; }
+    .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
+    .word-item:last-child { border-bottom: none; }
+    .status { font-size: 0.9rem; color: #374151; background: #f3f4f6; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h2>DocuVocabulary AI 德文單字本</h2>
+
+  <div class="card">
+    <div class="field">
+      <label>API 網址（本機測試填 http://127.0.0.1:8000，上線後填 Railway 網址）</label>
+      <input id="baseUrl" placeholder="https://railway.app" />
+    </div>
+    <div class="field">
+      <label>個人驗證密碼 (X-App-Secret)</label>
+      <input id="secret" type="password" placeholder="輸入你的 APP_SECRET" />
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>1. 上傳文件抽取單字</h3>
+    <div class="field">
+      <label>選擇 PDF 或圖片（JPG / PNG / WebP）</label>
+      <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+    </div>
+    <button id="extractBtn" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
+    <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將下方抽取結果存入 MySQL</button>
+    <p id="statusBox" class="status">準備就緒</p>
+    <div id="previewList"></div>
+  </div>
+
+  <div class="card">
+    <h3>2. MySQL 已儲存單字庫</h3>
+    <button class="list-btn" onclick="loadSavedWords()">重新整理資料庫單字</button>
+    <div id="savedList"></div>
+  </div>
+
+  <script>
+    let latestExtractedData = null;
+
+    // 自動記憶網址與密碼在瀏覽器 localStorage，手機打開不用每次重輸入
+    const baseUrlInput = document.getElementById("baseUrl");
+    const secretInput = document.getElementById("secret");
+    baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
+    secretInput.value = localStorage.getItem("vocab_api_secret") || "";
+
+    function saveConfig() {
+      localStorage.setItem("vocab_api_url", baseUrlInput.value.trim().replace(/\/$/, ""));
+      localStorage.setItem("vocab_api_secret", secretInput.value);
+    }
+
+    function getHeaders(isJson = false) {
+      saveConfig();
+      const headers = { "X-App-Secret": secretInput.value };
+      if (isJson) headers["Content-Type"] = "application/json";
+      return headers;
+    }
+
+    function renderWords(containerId, words, allowDelete = false) {
+      const container = document.getElementById(containerId);
+      if (!words || words.length === 0) {
+        container.innerHTML = "<p style='color:#6b7280;'>目前沒有資料</p>";
+        return;
+      }
+      container.innerHTML = words.map(w => `
+        <div class="word-item">
+          <strong>${w.word}</strong> <em>(${w.speech})</em> — ${w.meaning}<br/>
+          <small>例句：${w.example}<br/>翻譯：${w.example_trans}</small>
+          ${allowDelete ? `<br/><button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
+        </div>
+      `).join("");
+    }
+
+    async function extractWords() {
+      const file = document.getElementById("fileInput").files[0];
+      const statusBox = document.getElementById("statusBox");
+      const extractBtn = document.getElementById("extractBtn");
+      const saveBtn = document.getElementById("saveBtn");
+
+      if (!file) return alert("請先選擇 PDF 或圖片檔案！");
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      extractBtn.disabled = true;
+      saveBtn.disabled = true;
+      statusBox.textContent = "Gemini 正在分析文件，請稍候...";
+
+      try {
+        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/extract-words`, {
+          method: "POST",
+          headers: getHeaders(false),
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "抽取失敗");
+
+        latestExtractedData = data;
+        statusBox.textContent = `抽取成功！共 ${data.vocabularylist.length} 個單字，確認後可點擊綠色按鈕存入 MySQL。`;
+        renderWords("previewList", data.vocabularylist, false);
+        saveBtn.disabled = false;
+      } catch (err) {
+        statusBox.textContent = "錯誤：" + err.message;
+      } finally {
+        extractBtn.disabled = false;
+      }
+    }
+
+    async function saveWords() {
+      if (!latestExtractedData) return;
+      const statusBox = document.getElementById("statusBox");
+      const saveBtn = document.getElementById("saveBtn");
+
+      saveBtn.disabled = true;
+      statusBox.textContent = "正在寫入 MySQL...";
+
+      try {
+        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
+          method: "POST",
+          headers: getHeaders(true),
+          body: JSON.stringify(latestExtractedData)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "寫入失敗");
+
+        statusBox.textContent = `寫入完成！本次實際新增 ${data.vocabularylist.length} 個新單字（重複單字已自動略過）。`;
+        loadSavedWords();
+      } catch (err) {
+        statusBox.textContent = "寫入錯誤：" + err.message;
+        saveBtn.disabled = false;
+      }
+    }
+
+    async function loadSavedWords() {
+      const container = document.getElementById("savedList");
+      container.innerHTML = "<p>讀取中...</p>";
+      try {
+        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
+          headers: getHeaders(false)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "讀取失敗");
+        renderWords("savedList", data.vocabularylist, true);
+      } catch (err) {
+        container.innerHTML = `<p style="color:#dc2626;">讀取錯誤：${err.message}</p>`;
+      }
+    }
+
+    async function deleteWord(encodedWord, encodedMeaning) {
+      if (!confirm("確定要刪除這個單字嗎？")) return;
+      try {
+        const baseUrl = baseUrlInput.value.trim().replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/words?word=${encodedWord}&meaning=${encodedMeaning}`, {
+          method: "DELETE",
+          headers: getHeaders(false)
+        });
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.detail || "刪除失敗");
+        }
+        loadSavedWords();
+      } catch (err) {
+        alert("刪除錯誤：" + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
