@@ -295,4 +295,24 @@
         container.innerHTML = `<p style="color:#dc2626;">讀取錯誤：${err.message}</p>`;
       }
     }
+    async function deleteWord(encodedWord, encodedMeaning) {
+      if (!confirm("確定要刪除這個單字嗎？")) return;
+      try {
+        const baseUrl = baseUrlInput.value.trim().replace(/\/$/, "");
+        const res = await fetch(`${baseUrl}/words?word=${encodedWord}&meaning=${encodedMeaning}`, {
+          method: "DELETE",
+          headers: getHeaders(false)
+        });
+        if (!res.ok) {
+          const data = await res.json();
+          throw new Error(data.detail || "刪除失敗");
+        }
+        loadSavedWords();
+      } catch (err) {
+        alert("刪除錯誤：" + err.message);
+      }
+    }
+  </script>
+</body>
+</html>
 
