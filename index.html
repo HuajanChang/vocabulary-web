@@ -15,9 +15,43 @@
     button.list-btn { background: #4b5563; }
     button.del-btn { background: #dc2626; width: auto; padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.4rem; }
     button:disabled { background: #9ca3af; cursor: not-allowed; }
-    .paste-zone { border: 2px dashed #93c5fd; background: #eff6ff; border-radius: 8px; padding: 1.2rem; text-align: center; color: #1d4ed8; margin-bottom: 0.8rem; cursor: pointer; }
-    .paste-zone.has-file { border-color: #34d399; background: #ecfdf5; color: #065f46; }
-    #imgPreview { max-width: 100%; max-height: 260px; margin-top: 0.6rem; border-radius: 6px; display: none; }
+    .paste-zone {
+      border: 2px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 8px;
+      padding: 1.2rem;
+      text-align: center;
+      color: #1d4ed8;
+      margin-bottom: 0.8rem;
+      cursor: pointer;
+    }
+    .paste-zone.has-file {
+      border-color: #34d399;
+      background: #ecfdf5;
+      color: #065f46;
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-align: left;
+    }
+    #imgPreview {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #a7f3d0;
+      flex-shrink: 0;
+      display: none;
+    }
+    .paste-zone.has-file #pasteHint {
+      flex: 1;
+      font-size: 0.9rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
     .word-item:last-child { border-bottom: none; }
     .status { font-size: 0.9rem; color: #374151; background: #f3f4f6; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; }
@@ -42,8 +76,8 @@
 
     <!-- 支援直接貼上圖片的區塊 -->
     <div id="pasteZone" class="paste-zone" onclick="document.getElementById('fileInput').click()">
-      <div id="pasteHint">📋 直接按 <strong>Command + V</strong>（或 Ctrl + V）貼上截圖，或點擊此處選擇 PDF / 圖片</div>
       <img id="imgPreview" alt="預覽圖片" />
+      <div id="pasteHint">📋 直接按 <strong>Command + V</strong>（或 Ctrl + V）貼上截圖，或點擊此處選擇 PDF / 圖片</div>
     </div>
 
     <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(this.files[0])" />
@@ -93,12 +127,18 @@
       pasteHint.textContent = `✅ 已載入：${file.name || "剪貼簿截圖"} (${(file.size / 1024).toFixed(1)} KB)`;
 
       if (file.type.startsWith("image/")) {
-        imgPreview.src = URL.createObjectURL(file);
-        imgPreview.style.display = "inline-block";
-      } else {
-        imgPreview.style.display = "none";
-      }
-    }
+          if (imgPreview.src.startsWith("blob:")) {
+            URL.revokeObjectURL(imgPreview.src);
+          }
+          imgPreview.src = URL.createObjectURL(file);
+          imgPreview.style.display = "block";
+        } else {
+          if (imgPreview.src.startsWith("blob:")) {
+            URL.revokeObjectURL(imgPreview.src);
+          }
+          imgPreview.removeAttribute("src");
+          imgPreview.style.display = "none";
+        }
 
     // 監聽整個網頁的「貼上 (Paste)」事件
     window.addEventListener("paste", (event) => {
