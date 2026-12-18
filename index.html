@@ -54,21 +54,43 @@
     .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
     .word-item:last-child { border-bottom: none; }
     .status { font-size: 0.9rem; color: #374151; background: #f3f4f6; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; }
+    .config-card {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 0.85rem;
+    }
+    .config-card .field {
+      margin-bottom: 0;
+    }
+    .config-card label {
+      font-size: 0.78rem;
+      margin-bottom: 0.2rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .config-card input {
+      padding: 0.35rem 0.5rem;
+      font-size: 0.85rem;
+    }
   </style>
 </head>
 <body>
   <h2>DocuVocabulary AI 德文單字本</h2>
 
-  <div class="card">
+  <div class="card config-card">
     <div class="field">
-      <label>API 網址（本機測試填 http://127.0.0.1:8000，上線後填 Railway 網址）</label>
+      <label>API 網址</label>
       <input id="baseUrl" placeholder="https://railway.app" />
     </div>
     <div class="field">
-      <label>個人驗證密碼 (X-App-Secret)</label>
+      <label>驗證密碼 (X-App-Secret)</label>
       <input id="secret" type="password" placeholder="輸入你的 APP_SECRET" />
     </div>
   </div>
+
 
   <div class="card">
     <h3>1. 上傳或貼上文件抽取單字</h3>
