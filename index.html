@@ -5,8 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>DocuVocabulary AI 德文單字本</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2937; }
-    .card { border: 1px solid #e5e7eb; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.25rem; background: #fff; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 1.25rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2937; }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      margin-bottom: 0.9rem;
+      background: #fff;
+    }
+    .card h3 {
+      margin: 0 0 0.45rem 0;
+      font-size: 1rem;
+    }
     .field { margin-bottom: 0.9rem; }
     label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
     input, button { width: 100%; padding: 0.6rem; box-sizing: border-box; font-size: 1rem; border-radius: 6px; border: 1px solid #d1d5db; }
@@ -19,41 +29,50 @@
       border: 2px dashed #93c5fd;
       background: #eff6ff;
       border-radius: 8px;
-      padding: 1.2rem;
+      padding: 0.9rem;
       text-align: center;
       color: #1d4ed8;
-      margin-bottom: 0.8rem;
+      margin-bottom: 0.5rem;
       cursor: pointer;
     }
     .paste-zone.has-file {
       border-color: #34d399;
       background: #ecfdf5;
       color: #065f46;
-      padding: 0.5rem 0.75rem;
+      padding: 0.3rem 0.6rem;
+      margin-bottom: 0.5rem;
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 0.55rem;
       text-align: left;
     }
     #imgPreview {
-      width: 64px;
-      height: 64px;
+      width: 40px;
+      height: 40px;
       object-fit: cover;
-      border-radius: 6px;
+      border-radius: 4px;
       border: 1px solid #a7f3d0;
       flex-shrink: 0;
       display: none;
     }
     .paste-zone.has-file #pasteHint {
       flex: 1;
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
     .word-item:last-child { border-bottom: none; }
-    .status { font-size: 0.9rem; color: #374151; background: #f3f4f6; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; }
+    .status {
+      font-size: 0.85rem;
+      color: #374151;
+      background: #f3f4f6;
+      padding: 0.45rem 0.7rem;
+      margin: 0 0 0.55rem 0;
+      border-radius: 6px;
+      white-space: pre-wrap;
+    }
     .config-card {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -78,7 +97,7 @@
     #previewList {
       max-height: 280px;
       overflow-y: auto;
-      margin-bottom: 0.85rem;
+      margin-bottom: 0.6rem;
       padding-right: 0.35rem;
     }
     #previewList:empty {
@@ -100,7 +119,6 @@
     </div>
   </div>
 
-
   <div class="card">
     <h3>1. 上傳或貼上文件抽取單字</h3>
 
@@ -116,8 +134,7 @@
     <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(this.files[0])" />
 
     <button id="extractBtn" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
-    <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將下方抽取結果存入 MySQL</button>
-
+    <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將上方抽取結果存入 MySQL</button>
   </div>
 
   <div class="card">
@@ -279,23 +296,3 @@
       }
     }
 
-    async function deleteWord(encodedWord, encodedMeaning) {
-      if (!confirm("確定要刪除這個單字嗎？")) return;
-      try {
-        const baseUrl = baseUrlInput.value.trim().replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/words?word=${encodedWord}&meaning=${encodedMeaning}`, {
-          method: "DELETE",
-          headers: getHeaders(false)
-        });
-        if (!res.ok) {
-          const data = await res.json();
-          throw new Error(data.detail || "刪除失敗");
-        }
-        loadSavedWords();
-      } catch (err) {
-        alert("刪除錯誤：" + err.message);
-      }
-    }
-  </script>
-</body>
-</html>
