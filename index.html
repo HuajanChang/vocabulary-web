@@ -75,6 +75,15 @@
       padding: 0.35rem 0.5rem;
       font-size: 0.85rem;
     }
+    #previewList {
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 0.85rem;
+      padding-right: 0.35rem;
+    }
+    #previewList:empty {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -95,6 +104,9 @@
   <div class="card">
     <h3>1. 上傳或貼上文件抽取單字</h3>
 
+    <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
+    <div id="previewList"></div>
+
     <!-- 支援直接貼上圖片的區塊 -->
     <div id="pasteZone" class="paste-zone" onclick="document.getElementById('fileInput').click()">
       <img id="imgPreview" alt="預覽圖片" />
@@ -105,8 +117,7 @@
 
     <button id="extractBtn" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
     <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將下方抽取結果存入 MySQL</button>
-    <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
-    <div id="previewList"></div>
+
   </div>
 
   <div class="card">
