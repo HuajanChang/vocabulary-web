@@ -51,7 +51,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-
     .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
     .word-item:last-child { border-bottom: none; }
     .status { font-size: 0.9rem; color: #374151; background: #f3f4f6; padding: 0.75rem; border-radius: 6px; white-space: pre-wrap; }
@@ -127,18 +126,19 @@
       pasteHint.textContent = `✅ 已載入：${file.name || "剪貼簿截圖"} (${(file.size / 1024).toFixed(1)} KB)`;
 
       if (file.type.startsWith("image/")) {
-          if (imgPreview.src.startsWith("blob:")) {
-            URL.revokeObjectURL(imgPreview.src);
-          }
-          imgPreview.src = URL.createObjectURL(file);
-          imgPreview.style.display = "block";
-        } else {
-          if (imgPreview.src.startsWith("blob:")) {
-            URL.revokeObjectURL(imgPreview.src);
-          }
-          imgPreview.removeAttribute("src");
-          imgPreview.style.display = "none";
+        if (imgPreview.src.startsWith("blob:")) {
+          URL.revokeObjectURL(imgPreview.src);
         }
+        imgPreview.src = URL.createObjectURL(file);
+        imgPreview.style.display = "block";
+      } else {
+        if (imgPreview.src.startsWith("blob:")) {
+          URL.revokeObjectURL(imgPreview.src);
+        }
+        imgPreview.removeAttribute("src");
+        imgPreview.style.display = "none";
+      }
+    }
 
     // 監聽整個網頁的「貼上 (Paste)」事件
     window.addEventListener("paste", (event) => {
