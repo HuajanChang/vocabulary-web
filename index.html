@@ -13,10 +13,7 @@
       margin-bottom: 0.9rem;
       background: #fff;
     }
-    .card h3 {
-      margin: 0 0 0.45rem 0;
-      font-size: 1rem;
-    }
+    .card h3 { margin: 0 0 0.45rem 0; font-size: 1rem; }
     .field { margin-bottom: 0.9rem; }
     label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
     input, select, button { width: 100%; padding: 0.6rem; box-sizing: border-box; font-size: 1rem; border-radius: 6px; border: 1px solid #d1d5db; }
@@ -43,6 +40,10 @@
       color: #1d4ed8;
       margin-bottom: 0.5rem;
       cursor: pointer;
+    }
+    .paste-zone.dragover {
+      border-color: #2563eb;
+      background: #dbeafe;
     }
     .paste-zone.has-file {
       border-color: #34d399;
@@ -96,9 +97,7 @@
       margin-bottom: 0.85rem;
       align-items: end;
     }
-    .config-card .field {
-      margin-bottom: 0;
-    }
+    .config-card .field { margin-bottom: 0; }
     .config-card label {
       font-size: 0.78rem;
       margin-bottom: 0.2rem;
@@ -107,10 +106,7 @@
       text-overflow: ellipsis;
     }
     .config-card input,
-    .config-card select {
-      padding: 0.35rem 0.5rem;
-      font-size: 0.85rem;
-    }
+    .config-card select { padding: 0.35rem 0.5rem; font-size: 0.85rem; }
     .auth-row {
       grid-column: 1 / -1;
       display: flex;
@@ -118,91 +114,24 @@
       gap: 0.5rem;
       flex-wrap: wrap;
     }
-    .auth-row button {
-      width: auto;
-      padding: 0.35rem 0.75rem;
-      font-size: 0.82rem;
-    }
-    .auth-note {
-      font-size: 0.78rem;
-      color: #4b5563;
-      margin-left: auto;
-    }
-    #previewList,
-    #savedList {
-      height: 500px;
-      overflow-y: auto;
-      padding-right: 0.35rem;
-    }
-    #previewList {
-      margin-bottom: 0.6rem;
-    }
-    #previewList:empty {
-      display: none;
-    }
-    #savedList {
-      max-height: 530px;
-      margin-top: 0.6rem;
-    }
-    #savedList:empty {
-      display: none;
-    }
-    .word-check {
-      width: auto;
-      margin: 0.25rem 0 0 0;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .word-num {
-      font-weight: 700;
-      color: #6b7280;
-      margin-right: 0.25rem;
-    }
-    .word-content {
-      flex: 1;
-      min-width: 0;
-    }
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.55rem;
-    }
-    .status-row .status {
-      flex: 1;
-      margin: 0;
-    }
-    button.clear-btn {
-      width: auto;
-      margin: 0;
-      padding: 0.42rem 0.65rem;
-      font-size: 0.8rem;
-      background: #6b7280;
-      flex-shrink: 0;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
-    button.tab-btn {
-      margin: 0;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.9rem;
-      background: #e5e7eb;
-      color: #374151;
-    }
-    button.tab-btn.active {
-      background: #2563eb;
-      color: #fff;
-    }
-    .tab-panel {
-      display: none;
-    }
-    .tab-panel.active {
-      display: block;
-    }
+    .auth-row button { width: auto; padding: 0.35rem 0.75rem; font-size: 0.82rem; }
+    .auth-note { font-size: 0.78rem; color: #4b5563; margin-left: auto; }
+    #previewList, #savedList { height: 500px; overflow-y: auto; padding-right: 0.35rem; }
+    #previewList { margin-bottom: 0.6rem; }
+    #previewList:empty { display: none; }
+    #savedList { max-height: 530px; margin-top: 0.6rem; }
+    #savedList:empty { display: none; }
+    .word-check { width: auto; margin: 0.25rem 0 0 0; cursor: pointer; flex-shrink: 0; }
+    .word-num { font-weight: 700; color: #6b7280; margin-right: 0.25rem; }
+    .word-content { flex: 1; min-width: 0; }
+    .status-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.55rem; }
+    .status-row .status { flex: 1; margin: 0; }
+    button.clear-btn { width: auto; margin: 0; padding: 0.42rem 0.65rem; font-size: 0.8rem; background: #6b7280; flex-shrink: 0; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.85rem; }
+    button.tab-btn { margin: 0; padding: 0.55rem 0.75rem; font-size: 0.9rem; background: #e5e7eb; color: #374151; }
+    button.tab-btn.active { background: #2563eb; color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
   </style>
 </head>
 <body>
@@ -239,16 +168,15 @@
 
   <div id="tabExtract" class="card tab-panel active">
     <div class="status-row">
-      <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
+      <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片或拖曳檔案）</p>
       <button type="button" class="clear-btn" onclick="clearPreviewList()">清空列表</button>
     </div>
 
     <div id="previewList"></div>
 
-    <!-- 支援直接貼上圖片的區塊 -->
-    <div id="pasteZone" class="paste-zone" onclick="document.getElementById('fileInput').click()">
+    <div id="pasteZone" class="paste-zone" tabindex="0" onclick="document.getElementById('fileInput').click()">
       <img id="imgPreview" alt="預覽圖片" />
-      <div id="pasteHint">📋 直接按 <strong>Command + V</strong>（或 Ctrl + V）貼上截圖，或點擊此處選擇 PDF / 圖片</div>
+      <div id="pasteHint">📋 直接按 <strong>Command + V</strong>（或 Ctrl + V）貼上截圖、拖曳檔案，或點擊此處選擇 PDF / 圖片</div>
     </div>
 
     <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(this.files[0])" />
@@ -265,12 +193,13 @@
   <script>
     let latestExtractedData = null;
     let selectedFile = null;
-    let memorySecret = ""; // 僅存於記憶體，不寫入 localStorage
+    let memorySecret = "";
 
     const baseUrlInput = document.getElementById("baseUrl");
     const secretInput = document.getElementById("secret");
     const authModeSelect = document.getElementById("authMode");
     const authStatus = document.getElementById("authStatus");
+    const pasteZone = document.getElementById("pasteZone");
 
     baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
     authModeSelect.value = localStorage.getItem("vocab_auth_mode") || "memory";
@@ -332,9 +261,7 @@
       } catch {
         throw new Error(`HTTP ${res.status}：伺服器回傳非 JSON 格式`);
       }
-      if (!res.ok) {
-        throw new Error(data.detail || data.message || `HTTP ${res.status}`);
-      }
+      if (!res.ok) throw new Error(data.detail || data.message || `HTTP ${res.status}`);
       return data;
     }
 
@@ -389,39 +316,78 @@
       }
     }
 
+    function extractImageFileFromClipboardData(clipboardData) {
+      if (!clipboardData) return null;
+
+      if (clipboardData.items) {
+        for (const item of clipboardData.items) {
+          if (item.kind === "file" && (!item.type || item.type.startsWith("image/"))) {
+            const blob = item.getAsFile();
+            if (blob) {
+              const mime = blob.type || item.type || "image/png";
+              const ext = (mime.split("/")[1] || "png").split(";")[0];
+              return new File([blob], `pasted_image.${ext}`, { type: mime });
+            }
+          }
+        }
+      }
+
+      if (clipboardData.files && clipboardData.files.length > 0) {
+        for (const file of clipboardData.files) {
+          if (!file.type || file.type.startsWith("image/")) {
+            return file;
+          }
+        }
+      }
+      return null;
+    }
+
     function handleFileSelect(file) {
       if (!file) return;
       selectedFile = file;
-      const pasteZone = document.getElementById("pasteZone");
       const pasteHint = document.getElementById("pasteHint");
       const imgPreview = document.getElementById("imgPreview");
 
       pasteZone.classList.add("has-file");
       pasteHint.textContent = `✅ 已載入：${file.name || "剪貼簿截圖"} (${(file.size / 1024).toFixed(1)} KB)`;
 
-      if (file.type.startsWith("image/")) {
-        if (imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
+      if (file.type && file.type.startsWith("image/")) {
+        if (imgPreview.src && imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
         imgPreview.src = URL.createObjectURL(file);
         imgPreview.style.display = "block";
       } else {
-        if (imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
+        if (imgPreview.src && imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
         imgPreview.removeAttribute("src");
         imgPreview.style.display = "none";
       }
     }
 
-    window.addEventListener("paste", (event) => {
-      const items = event.clipboardData?.items;
-      if (!items) return;
-      for (const item of items) {
-        if (item.type.startsWith("image/")) {
-          const blob = item.getAsFile();
-          const ext = item.type.split("/")[1] || "png";
-          const file = new File([blob], `pasted_image.${ext}`, { type: item.type });
-          handleFileSelect(file);
-          break;
-        }
+    document.addEventListener("paste", (event) => {
+      const active = document.activeElement;
+      const isTextInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA") && active.type !== "file";
+      const file = extractImageFileFromClipboardData(event.clipboardData);
+
+      if (file) {
+        if (!isTextInput) event.preventDefault();
+        handleFileSelect(file);
+        document.getElementById("statusBox").textContent = `已從剪貼簿載入圖片：${file.name}`;
       }
+    }, true);
+
+    pasteZone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      pasteZone.classList.add("dragover");
+    });
+
+    pasteZone.addEventListener("dragleave", () => {
+      pasteZone.classList.remove("dragover");
+    });
+
+    pasteZone.addEventListener("drop", (event) => {
+      event.preventDefault();
+      pasteZone.classList.remove("dragover");
+      const file = event.dataTransfer?.files?.[0];
+      if (file) handleFileSelect(file);
     });
 
     function renderWords(containerId, words, allowDelete = false) {
@@ -455,7 +421,7 @@
       latestExtractedData = null;
       document.getElementById("previewList").innerHTML = "";
       document.getElementById("saveBtn").disabled = true;
-      document.getElementById("statusBox").textContent = "已清空列表，準備就緒（支援直接貼上剪貼簿圖片）";
+      document.getElementById("statusBox").textContent = "已清空列表，準備就緒（支援直接貼上剪貼簿圖片或拖曳檔案）";
     }
 
     async function extractWords() {
@@ -463,7 +429,7 @@
       const extractBtn = document.getElementById("extractBtn");
       const saveBtn = document.getElementById("saveBtn");
 
-      if (!selectedFile) return alert("請先貼上截圖，或點擊上方藍色框選擇 PDF / 圖片！");
+      if (!selectedFile) return alert("請先貼上截圖、拖曳檔案，或點擊上方藍色框選擇 PDF / 圖片！");
 
       const prevList = latestExtractedData?.vocabularylist || [];
       const uncheckedSet = new Set(
