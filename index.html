@@ -19,11 +19,20 @@
     }
     .field { margin-bottom: 0.9rem; }
     label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
-    input, button { width: 100%; padding: 0.6rem; box-sizing: border-box; font-size: 1rem; border-radius: 6px; border: 1px solid #d1d5db; }
+    input, select, button { width: 100%; padding: 0.6rem; box-sizing: border-box; font-size: 1rem; border-radius: 6px; border: 1px solid #d1d5db; }
     button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 0.4rem; }
     button.save-btn { background: #059669; }
     button.list-btn { background: #4b5563; }
-    button.del-btn { background: #dc2626; width: auto; padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.4rem; }
+    button.secondary-btn { background: #374151; margin-top: 0; }
+    button.del-btn {
+      background: #dc2626;
+      width: auto;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      margin: 0;
+      align-self: center;
+      flex-shrink: 0;
+    }
     button:disabled { background: #9ca3af; cursor: not-allowed; }
     .paste-zone {
       border: 2px dashed #93c5fd;
@@ -62,6 +71,13 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .word-item {
+      border-bottom: 1px solid #f3f4f6;
+      padding: 0.8rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
     .word-item:last-child { border-bottom: none; }
     .status {
       font-size: 0.85rem;
@@ -74,10 +90,11 @@
     }
     .config-card {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.4fr 0.9fr 1.1fr;
       gap: 0.6rem;
       padding: 0.65rem 0.85rem;
       margin-bottom: 0.85rem;
+      align-items: end;
     }
     .config-card .field {
       margin-bottom: 0;
@@ -89,9 +106,27 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .config-card input {
+    .config-card input,
+    .config-card select {
       padding: 0.35rem 0.5rem;
       font-size: 0.85rem;
+    }
+    .auth-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .auth-row button {
+      width: auto;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    .auth-note {
+      font-size: 0.78rem;
+      color: #4b5563;
+      margin-left: auto;
     }
     #previewList,
     #savedList {
@@ -102,28 +137,15 @@
     #previewList {
       margin-bottom: 0.6rem;
     }
-    #savedList {
-      margin-top: 0.6rem;
-    }
-    button.del-btn {
-      background: #dc2626;
-      width: auto;
-      padding: 0.3rem 0.65rem;
-      font-size: 0.8rem;
-      margin: 0;
-      align-self: center;
-      flex-shrink: 0;
-    }
-
     #previewList:empty {
       display: none;
     }
-    .word-item {
-      border-bottom: 1px solid #f3f4f6;
-      padding: 0.8rem 0;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
+    #savedList {
+      max-height: 530px;
+      margin-top: 0.6rem;
+    }
+    #savedList:empty {
+      display: none;
     }
     .word-check {
       width: auto;
@@ -181,16 +203,6 @@
     .tab-panel.active {
       display: block;
     }
-    #savedList {
-      max-height: 530px;
-      overflow-y: auto;
-      margin-top: 0.6rem;
-      padding-right: 0.35rem;
-    }
-    #savedList:empty {
-      display: none;
-    }
-
   </style>
 </head>
 <body>
@@ -202,8 +214,21 @@
       <input id="baseUrl" placeholder="https://railway.app" />
     </div>
     <div class="field">
-      <label>驗證密碼 (X-App-Secret)</label>
-      <input id="secret" type="password" placeholder="輸入你的 APP_SECRET" />
+      <label>驗證方式</label>
+      <select id="authMode" onchange="handleAuthModeChange()">
+        <option value="memory">記憶體密碼 (X-App-Secret)</option>
+        <option value="session">後端 Session Cookie</option>
+      </select>
+    </div>
+    <div class="field" id="secretField">
+      <label>驗證密碼（僅存記憶體）</label>
+      <input id="secret" type="password" autocomplete="off" placeholder="重整頁面後需重新輸入" />
+    </div>
+    <div class="auth-row">
+      <button id="loginBtn" type="button" class="secondary-btn" onclick="loginSession()" style="display:none;">登入 Session</button>
+      <button id="logoutBtn" type="button" class="secondary-btn" onclick="logoutSession()" style="display:none;">登出</button>
+      <button type="button" class="secondary-btn" onclick="clearMemorySecret()">清除記憶體密碼</button>
+      <span id="authStatus" class="auth-note">模式：記憶體暫存（未寫入 localStorage）</span>
     </div>
   </div>
 
@@ -228,34 +253,128 @@
 
     <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(this.files[0])" />
 
-    <button id="extractBtn" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
-    <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將上方抽取結果存入 MySQL</button>
+    <button id="extractBtn" type="button" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
+    <button id="saveBtn" type="button" class="save-btn" onclick="saveWords()" disabled>將上方抽取結果存入 MySQL</button>
   </div>
 
   <div id="tabSaved" class="card tab-panel">
-    <button class="list-btn" onclick="loadSavedWords()">重新整理資料庫單字</button>
+    <button type="button" class="list-btn" onclick="loadSavedWords()">重新整理資料庫單字</button>
     <div id="savedList"></div>
   </div>
 
   <script>
     let latestExtractedData = null;
-    let selectedFile = null; // 統一儲存「手動選擇」或「剪貼簿貼上」的檔案
+    let selectedFile = null;
+    let memorySecret = ""; // 僅存於記憶體，不寫入 localStorage
 
     const baseUrlInput = document.getElementById("baseUrl");
     const secretInput = document.getElementById("secret");
-    baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
-    secretInput.value = localStorage.getItem("vocab_api_secret") || "";
+    const authModeSelect = document.getElementById("authMode");
+    const authStatus = document.getElementById("authStatus");
 
-    function saveConfig() {
-      localStorage.setItem("vocab_api_url", baseUrlInput.value.trim().replace(/\/$/, ""));
-      localStorage.setItem("vocab_api_secret", secretInput.value);
+    baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
+    authModeSelect.value = localStorage.getItem("vocab_auth_mode") || "memory";
+
+    baseUrlInput.addEventListener("change", saveUrlConfig);
+    secretInput.addEventListener("input", () => {
+      memorySecret = secretInput.value;
+      updateAuthStatus();
+    });
+
+    function getBaseUrl() {
+      const url = baseUrlInput.value.trim().replace(/\/$/, "");
+      localStorage.setItem("vocab_api_url", url);
+      return url;
     }
 
-    function getHeaders(isJson = false) {
-      saveConfig();
-      const headers = { "X-App-Secret": secretInput.value };
-      if (isJson) headers["Content-Type"] = "application/json";
-      return headers;
+    function saveUrlConfig() {
+      getBaseUrl();
+      localStorage.setItem("vocab_auth_mode", authModeSelect.value);
+    }
+
+    function clearMemorySecret() {
+      memorySecret = "";
+      secretInput.value = "";
+      updateAuthStatus();
+    }
+
+    function updateAuthStatus(extra = "") {
+      if (authModeSelect.value === "session") {
+        authStatus.textContent = extra || "模式：Session Cookie（需後端設定 CORS allow_credentials=True）";
+      } else {
+        authStatus.textContent = extra || (memorySecret ? "模式：記憶體暫存（已載入密碼）" : "模式：記憶體暫存（尚未輸入密碼）");
+      }
+    }
+
+    function handleAuthModeChange() {
+      saveUrlConfig();
+      const isSession = authModeSelect.value === "session";
+      document.getElementById("secretField").style.display = isSession ? "none" : "block";
+      document.getElementById("loginBtn").style.display = isSession ? "inline-block" : "none";
+      document.getElementById("logoutBtn").style.display = isSession ? "inline-block" : "none";
+      updateAuthStatus();
+    }
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&")
+        .replace(/</g, "<")
+        .replace(/>/g, ">")
+        .replace(/"/g, """)
+        .replace(/'/g, "'");
+    }
+
+    async function parseResponse(res) {
+      const text = await res.text();
+      let data = {};
+      try {
+        data = text ? JSON.parse(text) : {};
+      } catch {
+        throw new Error(`HTTP ${res.status}：伺服器回傳非 JSON 格式`);
+      }
+      if (!res.ok) {
+        throw new Error(data.detail || data.message || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function apiFetch(path, options = {}) {
+      const baseUrl = getBaseUrl();
+      const headers = new Headers(options.headers || {});
+      if (authModeSelect.value === "memory" && memorySecret) {
+        headers.set("X-App-Secret", memorySecret);
+      }
+      return fetch(`${baseUrl}${path}`, {
+        ...options,
+        headers,
+        credentials: authModeSelect.value === "session" ? "include" : "same-origin"
+      });
+    }
+
+    async function loginSession() {
+      const password = prompt("請輸入登入密碼（將送往後端建立 HttpOnly Session Cookie）：");
+      if (!password) return;
+      try {
+        const res = await apiFetch("/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        await parseResponse(res);
+        updateAuthStatus("模式：Session Cookie（已登入）");
+      } catch (err) {
+        alert("登入失敗：" + err.message);
+      }
+    }
+
+    async function logoutSession() {
+      try {
+        const res = await apiFetch("/auth/logout", { method: "POST" });
+        await parseResponse(res);
+        updateAuthStatus("模式：Session Cookie（已登出）");
+      } catch (err) {
+        alert("登出失敗：" + err.message);
+      }
     }
 
     function switchTab(tab) {
@@ -265,14 +384,11 @@
       document.getElementById("tabBtnExtract").classList.toggle("active", isExtract);
       document.getElementById("tabBtnSaved").classList.toggle("active", !isExtract);
 
-      // 切到單字庫分頁且尚未載入資料時，自動向後端讀取一次
       if (!isExtract && !document.getElementById("savedList").innerHTML.trim()) {
         loadSavedWords();
       }
     }
 
-    
-    // 處理檔案選取或貼上後的預覽顯示
     function handleFileSelect(file) {
       if (!file) return;
       selectedFile = file;
@@ -284,29 +400,22 @@
       pasteHint.textContent = `✅ 已載入：${file.name || "剪貼簿截圖"} (${(file.size / 1024).toFixed(1)} KB)`;
 
       if (file.type.startsWith("image/")) {
-        if (imgPreview.src.startsWith("blob:")) {
-          URL.revokeObjectURL(imgPreview.src);
-        }
+        if (imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
         imgPreview.src = URL.createObjectURL(file);
         imgPreview.style.display = "block";
       } else {
-        if (imgPreview.src.startsWith("blob:")) {
-          URL.revokeObjectURL(imgPreview.src);
-        }
+        if (imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
         imgPreview.removeAttribute("src");
         imgPreview.style.display = "none";
       }
     }
 
-    // 監聽整個網頁的「貼上 (Paste)」事件
     window.addEventListener("paste", (event) => {
       const items = event.clipboardData?.items;
       if (!items) return;
-
       for (const item of items) {
         if (item.type.startsWith("image/")) {
           const blob = item.getAsFile();
-          // 幫剪貼簿截圖補上標準檔名與副檔名（例如 pasted_image.png）
           const ext = item.type.split("/")[1] || "png";
           const file = new File([blob], `pasted_image.${ext}`, { type: item.type });
           handleFileSelect(file);
@@ -317,7 +426,7 @@
 
     function renderWords(containerId, words, allowDelete = false) {
       const container = document.getElementById(containerId);
-      if (!words || words.length === 0) {
+      if (!Array.isArray(words) || words.length === 0) {
         container.innerHTML = "<p style='color:#6b7280;'>目前沒有資料</p>";
         return;
       }
@@ -325,14 +434,22 @@
         <div class="word-item">
           ${!allowDelete ? `<input type="checkbox" class="word-check" data-index="${idx}" checked />` : ""}
           <div class="word-content">
-            <span class="word-num">${idx + 1}.</span><strong>${w.word}</strong> <em>(${w.speech})</em> — ${w.meaning}<br/>
-            <small>例句：${w.example}<br/>翻譯：${w.example_trans}</small>
+            <span class="word-num">${idx + 1}.</span><strong>${escapeHtml(w.word)}</strong> <em>(${escapeHtml(w.speech)})</em> — ${escapeHtml(w.meaning)}<br/>
+            <small>例句：${escapeHtml(w.example)}<br/>翻譯：${escapeHtml(w.example_trans)}</small>
           </div>
-          ${allowDelete ? `<button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
+          ${allowDelete ? `<button type="button" class="del-btn" data-index="${idx}">刪除</button>` : ""}
         </div>
       `).join("");
-    }
 
+      if (allowDelete) {
+        container.querySelectorAll(".del-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const item = words[Number(btn.dataset.index)];
+            if (item) deleteWord(item.word, item.meaning);
+          });
+        });
+      }
+    }
 
     function clearPreviewList() {
       latestExtractedData = null;
@@ -340,7 +457,6 @@
       document.getElementById("saveBtn").disabled = true;
       document.getElementById("statusBox").textContent = "已清空列表，準備就緒（支援直接貼上剪貼簿圖片）";
     }
-    
 
     async function extractWords() {
       const statusBox = document.getElementById("statusBox");
@@ -349,7 +465,6 @@
 
       if (!selectedFile) return alert("請先貼上截圖，或點擊上方藍色框選擇 PDF / 圖片！");
 
-      // 先記住目前畫面上已勾選的索引，避免重繪列表後把取消勾選的項目又勾回去
       const prevList = latestExtractedData?.vocabularylist || [];
       const uncheckedSet = new Set(
         Array.from(document.querySelectorAll("#previewList .word-check"))
@@ -359,12 +474,8 @@
 
       const formData = new FormData();
       formData.append("file", selectedFile);
-
-      // 把目前畫面上的單字逐筆寫入 multipart 的 avoid_words_list 陣列欄位
       for (const item of prevList) {
-        if (item.word) {
-          formData.append("avoid_words_list", item.word);
-        }
+        if (item.word) formData.append("avoid_words_list", item.word);
       }
 
       extractBtn.disabled = true;
@@ -372,33 +483,19 @@
       statusBox.textContent = "Gemini 正在分析文件，請稍候...";
 
       try {
-        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/extract-words`, {
-          method: "POST",
-          headers: getHeaders(false),
-          body: formData
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "抽取失敗");
+        const res = await apiFetch("/extract-words", { method: "POST", body: formData });
+        const data = await parseResponse(res);
 
         const newWords = data.vocabularylist || [];
         const mergedList = [...prevList, ...newWords];
-
-        latestExtractedData = {
-          ...data,
-          vocabularylist: mergedList
-        };
+        latestExtractedData = { ...data, vocabularylist: mergedList };
 
         renderWords("previewList", mergedList, false);
-
-        // 還原舊單字原本的勾選狀態（新接上的單字預設為勾選）
         document.querySelectorAll("#previewList .word-check").forEach((el) => {
           const idx = Number(el.dataset.index);
-          if (uncheckedSet.has(idx)) {
-            el.checked = false;
-          }
+          if (uncheckedSet.has(idx)) el.checked = false;
         });
 
-        // 自動捲動到列表底部方便直接看到新接上的單字
         const previewList = document.getElementById("previewList");
         previewList.scrollTop = previewList.scrollHeight;
 
@@ -418,9 +515,7 @@
         document.querySelectorAll("#previewList .word-check:checked")
       ).map((el) => Number(el.dataset.index));
 
-      if (checkedIndices.length === 0) {
-        return alert("請至少勾選一個要存入的單字！");
-      }
+      if (checkedIndices.length === 0) return alert("請至少勾選一個要存入的單字！");
 
       const payload = {
         ...latestExtractedData,
@@ -434,14 +529,12 @@
       statusBox.textContent = "正在寫入 MySQL...";
 
       try {
-        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
+        const res = await apiFetch("/words", {
           method: "POST",
-          headers: getHeaders(true),
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload)
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "寫入失敗");
-
+        const data = await parseResponse(res);
         statusBox.textContent = `寫入完成！本次勾選 ${checkedIndices.length} 個，實際新增 ${data.vocabularylist.length} 個新單字（重複單字已自動略過）。`;
         loadSavedWords();
       } catch (err) {
@@ -450,39 +543,31 @@
       }
     }
 
-
     async function loadSavedWords() {
       const container = document.getElementById("savedList");
       container.innerHTML = "<p>讀取中...</p>";
       try {
-        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
-          headers: getHeaders(false)
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "讀取失敗");
+        const res = await apiFetch("/words");
+        const data = await parseResponse(res);
         renderWords("savedList", data.vocabularylist, true);
       } catch (err) {
-        container.innerHTML = `<p style="color:#dc2626;">讀取錯誤：${err.message}</p>`;
+        container.innerHTML = `<p style="color:#dc2626;">讀取錯誤：${escapeHtml(err.message)}</p>`;
       }
     }
-    async function deleteWord(encodedWord, encodedMeaning) {
-      if (!confirm("確定要刪除這個單字嗎？")) return;
+
+    async function deleteWord(word, meaning) {
+      if (!confirm(`確定要刪除「${word}」嗎？`)) return;
       try {
-        const baseUrl = baseUrlInput.value.trim().replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/words?word=${encodedWord}&meaning=${encodedMeaning}`, {
-          method: "DELETE",
-          headers: getHeaders(false)
-        });
-        if (!res.ok) {
-          const data = await res.json();
-          throw new Error(data.detail || "刪除失敗");
-        }
+        const params = new URLSearchParams({ word, meaning });
+        const res = await apiFetch(`/words?${params.toString()}`, { method: "DELETE" });
+        await parseResponse(res);
         loadSavedWords();
       } catch (err) {
         alert("刪除錯誤：" + err.message);
       }
     }
+
+    handleAuthModeChange();
   </script>
 </body>
 </html>
-
