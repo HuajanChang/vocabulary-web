@@ -1,5 +1,5 @@
 # vocabulary-web
-
+~~~text
 vocabulary-web/
 ├── index.html      # 只放 HTML 骨架與引入 CSS / JS
 ├── styles.css      # 所有版面與按鈕樣式
@@ -18,6 +18,8 @@ vocabulary-web/
 ├── dom.js          # Vocabulary list rendering, paste hints, and checkbox state helpers
 ├── api.js          # Fetch wrappers for backend /extract-words and /words endpoints
 └── app.js          # App state, workflow orchestration, and event bindings
+~~~
+
 
 https://huajanchang.github.io/vocabulary-web/
 
