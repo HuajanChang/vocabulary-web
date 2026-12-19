@@ -124,6 +124,24 @@
       flex: 1;
       min-width: 0;
     }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.55rem;
+    }
+    .status-row .status {
+      flex: 1;
+      margin: 0;
+    }
+    button.clear-btn {
+      width: auto;
+      margin: 0;
+      padding: 0.42rem 0.65rem;
+      font-size: 0.8rem;
+      background: #6b7280;
+      flex-shrink: 0;
+    }
 
   </style>
 </head>
@@ -144,7 +162,11 @@
   <div class="card">
     <h3>1. 上傳或貼上文件抽取單字</h3>
 
-    <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
+    <div class="status-row">
+      <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
+      <button type="button" class="clear-btn" onclick="clearPreviewList()">清空列表</button>
+    </div>
+
     <div id="previewList"></div>
 
     <!-- 支援直接貼上圖片的區塊 -->
@@ -247,6 +269,13 @@
       `).join("");
     }
 
+    function clearPreviewList() {
+      latestExtractedData = null;
+      document.getElementById("previewList").innerHTML = "";
+      document.getElementById("saveBtn").disabled = true;
+      document.getElementById("statusBox").textContent = "已清空列表，準備就緒（支援直接貼上剪貼簿圖片）";
+    }
+    
 
     async function extractWords() {
       const statusBox = document.getElementById("statusBox");
@@ -255,8 +284,23 @@
 
       if (!selectedFile) return alert("請先貼上截圖，或點擊上方藍色框選擇 PDF / 圖片！");
 
+      // 先記住目前畫面上已勾選的索引，避免重繪列表後把取消勾選的項目又勾回去
+      const prevList = latestExtractedData?.vocabularylist || [];
+      const uncheckedSet = new Set(
+        Array.from(document.querySelectorAll("#previewList .word-check"))
+          .filter((el) => !el.checked)
+          .map((el) => Number(el.dataset.index))
+      );
+
       const formData = new FormData();
       formData.append("file", selectedFile);
+
+      // 把目前畫面上的單字逐筆寫入 multipart 的 avoid_words_list 陣列欄位
+      for (const item of prevList) {
+        if (item.word) {
+          formData.append("avoid_words_list", item.word);
+        }
+      }
 
       extractBtn.disabled = true;
       saveBtn.disabled = true;
@@ -271,12 +315,33 @@
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "抽取失敗");
 
-        latestExtractedData = data;
-        statusBox.textContent = `抽取成功！共 ${data.vocabularylist.length} 個單字，確認後可點擊綠色按鈕存入 MySQL。`;
-        renderWords("previewList", data.vocabularylist, false);
-        saveBtn.disabled = false;
+        const newWords = data.vocabularylist || [];
+        const mergedList = [...prevList, ...newWords];
+
+        latestExtractedData = {
+          ...data,
+          vocabularylist: mergedList
+        };
+
+        renderWords("previewList", mergedList, false);
+
+        // 還原舊單字原本的勾選狀態（新接上的單字預設為勾選）
+        document.querySelectorAll("#previewList .word-check").forEach((el) => {
+          const idx = Number(el.dataset.index);
+          if (uncheckedSet.has(idx)) {
+            el.checked = false;
+          }
+        });
+
+        // 自動捲動到列表底部方便直接看到新接上的單字
+        const previewList = document.getElementById("previewList");
+        previewList.scrollTop = previewList.scrollHeight;
+
+        statusBox.textContent = `抽取成功！新增 ${newWords.length} 個單字，目前畫面共 ${mergedList.length} 個。`;
+        saveBtn.disabled = mergedList.length === 0;
       } catch (err) {
         statusBox.textContent = "錯誤：" + err.message;
+        saveBtn.disabled = prevList.length === 0;
       } finally {
         extractBtn.disabled = false;
       }
