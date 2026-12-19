@@ -94,7 +94,7 @@
       font-size: 0.85rem;
     }
     #previewList {
-      max-height: 430px;
+      max-height: 530px;
       overflow-y: auto;
       margin-bottom: 0.6rem;
       padding-right: 0.35rem;
@@ -142,6 +142,38 @@
       background: #6b7280;
       flex-shrink: 0;
     }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    button.tab-btn {
+      margin: 0;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.9rem;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    button.tab-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+    .tab-panel {
+      display: none;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    #savedList {
+      max-height: 430px;
+      overflow-y: auto;
+      margin-top: 0.6rem;
+      padding-right: 0.35rem;
+    }
+    #savedList:empty {
+      display: none;
+    }
 
   </style>
 </head>
@@ -159,9 +191,12 @@
     </div>
   </div>
 
-  <div class="card">
-    <h3>1. 上傳或貼上文件抽取單字</h3>
+  <div class="tabs">
+    <button id="tabBtnExtract" type="button" class="tab-btn active" onclick="switchTab('extract')">1. 上傳或貼上文件抽取單字</button>
+    <button id="tabBtnSaved" type="button" class="tab-btn" onclick="switchTab('saved')">2. MySQL 已儲存單字庫</button>
+  </div>
 
+  <div id="tabExtract" class="card tab-panel active">
     <div class="status-row">
       <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
       <button type="button" class="clear-btn" onclick="clearPreviewList()">清空列表</button>
@@ -181,8 +216,7 @@
     <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將上方抽取結果存入 MySQL</button>
   </div>
 
-  <div class="card">
-    <h3>2. MySQL 已儲存單字庫</h3>
+  <div id="tabSaved" class="card tab-panel">
     <button class="list-btn" onclick="loadSavedWords()">重新整理資料庫單字</button>
     <div id="savedList"></div>
   </div>
@@ -208,6 +242,20 @@
       return headers;
     }
 
+    function switchTab(tab) {
+      const isExtract = tab === "extract";
+      document.getElementById("tabExtract").classList.toggle("active", isExtract);
+      document.getElementById("tabSaved").classList.toggle("active", !isExtract);
+      document.getElementById("tabBtnExtract").classList.toggle("active", isExtract);
+      document.getElementById("tabBtnSaved").classList.toggle("active", !isExtract);
+
+      // 切到單字庫分頁且尚未載入資料時，自動向後端讀取一次
+      if (!isExtract && !document.getElementById("savedList").innerHTML.trim()) {
+        loadSavedWords();
+      }
+    }
+
+    
     // 處理檔案選取或貼上後的預覽顯示
     function handleFileSelect(file) {
       if (!file) return;
