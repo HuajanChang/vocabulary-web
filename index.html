@@ -93,12 +93,28 @@
       padding: 0.35rem 0.5rem;
       font-size: 0.85rem;
     }
-    #previewList {
-      max-height: 530px;
+    #previewList,
+    #savedList {
+      height: 500px;
       overflow-y: auto;
-      margin-bottom: 0.6rem;
       padding-right: 0.35rem;
     }
+    #previewList {
+      margin-bottom: 0.6rem;
+    }
+    #savedList {
+      margin-top: 0.6rem;
+    }
+    button.del-btn {
+      background: #dc2626;
+      width: auto;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      margin: 0;
+      align-self: center;
+      flex-shrink: 0;
+    }
+
     #previewList:empty {
       display: none;
     }
@@ -311,11 +327,12 @@
           <div class="word-content">
             <span class="word-num">${idx + 1}.</span><strong>${w.word}</strong> <em>(${w.speech})</em> — ${w.meaning}<br/>
             <small>例句：${w.example}<br/>翻譯：${w.example_trans}</small>
-            ${allowDelete ? `<br/><button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
           </div>
+          ${allowDelete ? `<button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
         </div>
       `).join("");
     }
+
 
     function clearPreviewList() {
       latestExtractedData = null;
