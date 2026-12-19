@@ -62,7 +62,6 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .word-item { border-bottom: 1px solid #f3f4f6; padding: 0.8rem 0; }
     .word-item:last-child { border-bottom: none; }
     .status {
       font-size: 0.85rem;
@@ -103,6 +102,29 @@
     #previewList:empty {
       display: none;
     }
+    .word-item {
+      border-bottom: 1px solid #f3f4f6;
+      padding: 0.8rem 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+    }
+    .word-check {
+      width: auto;
+      margin: 0.25rem 0 0 0;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .word-num {
+      font-weight: 700;
+      color: #6b7280;
+      margin-right: 0.25rem;
+    }
+    .word-content {
+      flex: 1;
+      min-width: 0;
+    }
+
   </style>
 </head>
 <body>
@@ -213,14 +235,18 @@
         container.innerHTML = "<p style='color:#6b7280;'>目前沒有資料</p>";
         return;
       }
-      container.innerHTML = words.map(w => `
+      container.innerHTML = words.map((w, idx) => `
         <div class="word-item">
-          <strong>${w.word}</strong> <em>(${w.speech})</em> — ${w.meaning}<br/>
-          <small>例句：${w.example}<br/>翻譯：${w.example_trans}</small>
-          ${allowDelete ? `<br/><button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
+          ${!allowDelete ? `<input type="checkbox" class="word-check" data-index="${idx}" checked />` : ""}
+          <div class="word-content">
+            <span class="word-num">${idx + 1}.</span><strong>${w.word}</strong> <em>(${w.speech})</em> — ${w.meaning}<br/>
+            <small>例句：${w.example}<br/>翻譯：${w.example_trans}</small>
+            ${allowDelete ? `<br/><button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
+          </div>
         </div>
       `).join("");
     }
+
 
     async function extractWords() {
       const statusBox = document.getElementById("statusBox");
@@ -258,6 +284,19 @@
 
     async function saveWords() {
       if (!latestExtractedData) return;
+      const checkedIndices = Array.from(
+        document.querySelectorAll("#previewList .word-check:checked")
+      ).map((el) => Number(el.dataset.index));
+
+      if (checkedIndices.length === 0) {
+        return alert("請至少勾選一個要存入的單字！");
+      }
+
+      const payload = {
+        ...latestExtractedData,
+        vocabularylist: checkedIndices.map((i) => latestExtractedData.vocabularylist[i])
+      };
+
       const statusBox = document.getElementById("statusBox");
       const saveBtn = document.getElementById("saveBtn");
 
@@ -268,18 +307,19 @@
         const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
           method: "POST",
           headers: getHeaders(true),
-          body: JSON.stringify(latestExtractedData)
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || "寫入失敗");
 
-        statusBox.textContent = `寫入完成！本次實際新增 ${data.vocabularylist.length} 個新單字（重複單字已自動略過）。`;
+        statusBox.textContent = `寫入完成！本次勾選 ${checkedIndices.length} 個，實際新增 ${data.vocabularylist.length} 個新單字（重複單字已自動略過）。`;
         loadSavedWords();
       } catch (err) {
         statusBox.textContent = "寫入錯誤：" + err.message;
         saveBtn.disabled = false;
       }
     }
+
 
     async function loadSavedWords() {
       const container = document.getElementById("savedList");
