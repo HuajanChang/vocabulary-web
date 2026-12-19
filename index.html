@@ -1,487 +1,694 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocuVocabulary AI 德文單字本</title>
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 720px; margin: 1.25rem auto; padding: 0 1rem; line-height: 1.5; color: #1f2937; }
-    .card {
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 0.85rem 1.1rem;
-      margin-bottom: 0.9rem;
-      background: #fff;
-    }
-    .card h3 {
-      margin: 0 0 0.45rem 0;
-      font-size: 1rem;
-    }
-    .field { margin-bottom: 0.9rem; }
-    label { display: block; font-weight: 600; margin-bottom: 0.3rem; font-size: 0.9rem; }
-    input, button { width: 100%; padding: 0.6rem; box-sizing: border-box; font-size: 1rem; border-radius: 6px; border: 1px solid #d1d5db; }
-    button { background: #2563eb; color: white; border: none; cursor: pointer; font-weight: 600; margin-top: 0.4rem; }
-    button.save-btn { background: #059669; }
-    button.list-btn { background: #4b5563; }
-    button.del-btn { background: #dc2626; width: auto; padding: 0.3rem 0.7rem; font-size: 0.85rem; margin-top: 0.4rem; }
-    button:disabled { background: #9ca3af; cursor: not-allowed; }
-    .paste-zone {
-      border: 2px dashed #93c5fd;
-      background: #eff6ff;
-      border-radius: 8px;
-      padding: 0.9rem;
-      text-align: center;
-      color: #1d4ed8;
-      margin-bottom: 0.5rem;
-      cursor: pointer;
-    }
-    .paste-zone.has-file {
-      border-color: #34d399;
-      background: #ecfdf5;
-      color: #065f46;
-      padding: 0.3rem 0.6rem;
-      margin-bottom: 0.5rem;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      text-align: left;
-    }
-    #imgPreview {
-      width: 40px;
-      height: 40px;
-      object-fit: cover;
-      border-radius: 4px;
-      border: 1px solid #a7f3d0;
-      flex-shrink: 0;
-      display: none;
-    }
-    .paste-zone.has-file #pasteHint {
-      flex: 1;
-      font-size: 0.82rem;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .word-item:last-child { border-bottom: none; }
-    .status {
-      font-size: 0.85rem;
-      color: #374151;
-      background: #f3f4f6;
-      padding: 0.45rem 0.7rem;
-      margin: 0 0 0.55rem 0;
-      border-radius: 6px;
-      white-space: pre-wrap;
-    }
-    .config-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
-      padding: 0.65rem 0.85rem;
-      margin-bottom: 0.85rem;
-    }
-    .config-card .field {
-      margin-bottom: 0;
-    }
-    .config-card label {
-      font-size: 0.78rem;
-      margin-bottom: 0.2rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .config-card input {
-      padding: 0.35rem 0.5rem;
-      font-size: 0.85rem;
-    }
-    #previewList,
-    #savedList {
-      height: 500px;
-      overflow-y: auto;
-      padding-right: 0.35rem;
-    }
-    #previewList {
-      margin-bottom: 0.6rem;
-    }
-    #savedList {
-      margin-top: 0.6rem;
-    }
-    button.del-btn {
-      background: #dc2626;
-      width: auto;
-      padding: 0.3rem 0.65rem;
-      font-size: 0.8rem;
-      margin: 0;
-      align-self: center;
-      flex-shrink: 0;
-    }
-
-    #previewList:empty {
-      display: none;
-    }
-    .word-item {
-      border-bottom: 1px solid #f3f4f6;
-      padding: 0.8rem 0;
-      display: flex;
-      align-items: flex-start;
-      gap: 0.6rem;
-    }
-    .word-check {
-      width: auto;
-      margin: 0.25rem 0 0 0;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .word-num {
-      font-weight: 700;
-      color: #6b7280;
-      margin-right: 0.25rem;
-    }
-    .word-content {
-      flex: 1;
-      min-width: 0;
-    }
-    .status-row {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.55rem;
-    }
-    .status-row .status {
-      flex: 1;
-      margin: 0;
-    }
-    button.clear-btn {
-      width: auto;
-      margin: 0;
-      padding: 0.42rem 0.65rem;
-      font-size: 0.8rem;
-      background: #6b7280;
-      flex-shrink: 0;
-    }
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.5rem;
-      margin-bottom: 0.85rem;
-    }
-    button.tab-btn {
-      margin: 0;
-      padding: 0.55rem 0.75rem;
-      font-size: 0.9rem;
-      background: #e5e7eb;
-      color: #374151;
-    }
-    button.tab-btn.active {
-      background: #2563eb;
-      color: #fff;
-    }
-    .tab-panel {
-      display: none;
-    }
-    .tab-panel.active {
-      display: block;
-    }
-    #savedList {
-      max-height: 530px;
-      overflow-y: auto;
-      margin-top: 0.6rem;
-      padding-right: 0.35rem;
-    }
-    #savedList:empty {
-      display: none;
-    }
-
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DocuVocabulary AI ■■■■■</title>
+<style>
+* { box-sizing: border-box; }
+body {
+font-family: system-ui, -apple-system, sans-serif;
+max-width: 720px;
+margin: 1.25rem auto;
+padding: 0 1rem;
+line-height: 1.5;
+color: #1f2937;
+background: #f9fafb;
+}
+.header-row {
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 0.75rem;
+margin-bottom: 0.75rem;
+}
+.header-row h2 { margin: 0; font-size: 1.25rem; }
+#langSelect {
+width: auto;
+padding: 0.35rem 0.6rem;
+font-size: 0.85rem;
+border-radius: 6px;
+border: 1px solid #d1d5db;
+background: #fff;
+cursor: pointer;
+}
+.card {
+border: 1px solid #e5e7eb;
+border-radius: 10px;
+padding: 0.85rem 1.1rem;
+margin-bottom: 0.9rem;
+background: #fff;
+}
+.config-card {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0.6rem;
+padding: 0.65rem 0.85rem;
+margin-bottom: 0.85rem;
+}
+.field { margin-bottom: 0; min-width: 0; }
+label {
+display: block;
+font-weight: 600;
+font-size: 0.78rem;
+margin-bottom: 0.2rem;
+}
+input, button {
+width: 100%;
+padding: 0.6rem;
+font-size: 1rem;
+border-radius: 6px;
+border: 1px solid #d1d5db;
+}
+input { min-width: 0; }
+.config-card input { padding: 0.35rem 0.5rem; font-size: 0.85rem; }
+■ 1 ■
+button {
+background: #2563eb;
+color: #fff;
+border: none;
+cursor: pointer;
+font-weight: 600;
+margin-top: 0.4rem;
+}
+button.save-btn { background: #059669; }
+button.list-btn { background: #4b5563; }
+button.clear-btn {
+width: auto;
+margin: 0;
+padding: 0.42rem 0.65rem;
+font-size: 0.8rem;
+background: #6b7280;
+flex-shrink: 0;
+}
+button.del-btn {
+background: #dc2626;
+width: auto;
+padding: 0.3rem 0.65rem;
+font-size: 0.8rem;
+margin: 0;
+align-self: center;
+flex-shrink: 0;
+}
+button:disabled { background: #9ca3af; cursor: not-allowed; }
+.tabs {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 0.5rem;
+margin-bottom: 0.85rem;
+}
+button.tab-btn {
+margin: 0;
+padding: 0.55rem 0.75rem;
+font-size: 0.9rem;
+background: #e5e7eb;
+color: #374151;
+}
+button.tab-btn.active { background: #2563eb; color: #fff; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.status-row {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+margin-bottom: 0.55rem;
+}
+.status {
+flex: 1;
+margin: 0;
+font-size: 0.85rem;
+color: #374151;
+background: #f3f4f6;
+padding: 0.45rem 0.7rem;
+border-radius: 6px;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+}
+.paste-zone {
+border: 2px dashed #93c5fd;
+background: #eff6ff;
+border-radius: 8px;
+padding: 0.9rem;
+text-align: center;
+color: #1d4ed8;
+margin-bottom: 0.5rem;
+cursor: pointer;
+}
+.paste-zone.has-file {
+border-color: #34d399;
+■ 2 ■
+background: #ecfdf5;
+color: #065f46;
+padding: 0.3rem 0.6rem;
+display: flex;
+align-items: center;
+gap: 0.55rem;
+text-align: left;
+}
+#imgPreview {
+width: 40px;
+height: 40px;
+object-fit: cover;
+border-radius: 4px;
+border: 1px solid #a7f3d0;
+flex-shrink: 0;
+display: none;
+}
+.paste-zone.has-file #pasteHint {
+flex: 1;
+font-size: 0.82rem;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+}
+#previewList, #savedList {
+max-height: 500px;
+overflow-y: auto;
+padding-right: 0.35rem;
+}
+#previewList { margin-bottom: 0.6rem; }
+#savedList { max-height: 530px; margin-top: 0.6rem; }
+#previewList:empty, #savedList:empty { display: none; }
+.word-item {
+border-bottom: 1px solid #f3f4f6;
+padding: 0.8rem 0;
+display: flex;
+align-items: flex-start;
+gap: 0.6rem;
+}
+.word-item:last-child { border-bottom: none; }
+.word-check {
+width: auto;
+margin: 0.25rem 0 0 0;
+cursor: pointer;
+flex-shrink: 0;
+}
+.word-num { font-weight: 700; color: #6b7280; margin-right: 0.25rem; }
+.word-content { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.word-content small { color: #4b5563; }
+@media (max-width: 520px) {
+.config-card { grid-template-columns: 1fr; }
+.header-row { align-items: flex-start; }
+.header-row h2 { font-size: 1.05rem; }
+.tabs { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
-  <h2>DocuVocabulary AI 德文單字本</h2>
-
-  <div class="card config-card">
-    <div class="field">
-      <label>API 網址</label>
-      <input id="baseUrl" placeholder="https://railway.app" />
-    </div>
-    <div class="field">
-      <label>驗證密碼 (X-App-Secret)</label>
-      <input id="secret" type="password" placeholder="輸入你的 APP_SECRET" />
-    </div>
-  </div>
-
-  <div class="tabs">
-    <button id="tabBtnExtract" type="button" class="tab-btn active" onclick="switchTab('extract')">1. 上傳或貼上文件抽取單字</button>
-    <button id="tabBtnSaved" type="button" class="tab-btn" onclick="switchTab('saved')">2. MySQL 已儲存單字庫</button>
-  </div>
-
-  <div id="tabExtract" class="card tab-panel active">
-    <div class="status-row">
-      <p id="statusBox" class="status">準備就緒（支援直接貼上剪貼簿圖片）</p>
-      <button type="button" class="clear-btn" onclick="clearPreviewList()">清空列表</button>
-    </div>
-
-    <div id="previewList"></div>
-
-    <!-- 支援直接貼上圖片的區塊 -->
-    <div id="pasteZone" class="paste-zone" onclick="document.getElementById('fileInput').click()">
-      <img id="imgPreview" alt="預覽圖片" />
-      <div id="pasteHint">📋 直接按 <strong>Command + V</strong>（或 Ctrl + V）貼上截圖，或點擊此處選擇 PDF / 圖片</div>
-    </div>
-
-    <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handleFileSelect(this.files[0])" />
-
-    <button id="extractBtn" onclick="extractWords()">呼叫 Gemini 抽取單字</button>
-    <button id="saveBtn" class="save-btn" onclick="saveWords()" disabled>將上方抽取結果存入 MySQL</button>
-  </div>
-
-  <div id="tabSaved" class="card tab-panel">
-    <button class="list-btn" onclick="loadSavedWords()">重新整理資料庫單字</button>
-    <div id="savedList"></div>
-  </div>
-
-  <script>
-    let latestExtractedData = null;
-    let selectedFile = null; // 統一儲存「手動選擇」或「剪貼簿貼上」的檔案
-
-    const baseUrlInput = document.getElementById("baseUrl");
-    const secretInput = document.getElementById("secret");
-    baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
-    secretInput.value = localStorage.getItem("vocab_api_secret") || "";
-
-    function saveConfig() {
-      localStorage.setItem("vocab_api_url", baseUrlInput.value.trim().replace(/\/$/, ""));
-      localStorage.setItem("vocab_api_secret", secretInput.value);
-    }
-
-    function getHeaders(isJson = false) {
-      saveConfig();
-      const headers = { "X-App-Secret": secretInput.value };
-      if (isJson) headers["Content-Type"] = "application/json";
-      return headers;
-    }
-
-    function switchTab(tab) {
-      const isExtract = tab === "extract";
-      document.getElementById("tabExtract").classList.toggle("active", isExtract);
-      document.getElementById("tabSaved").classList.toggle("active", !isExtract);
-      document.getElementById("tabBtnExtract").classList.toggle("active", isExtract);
-      document.getElementById("tabBtnSaved").classList.toggle("active", !isExtract);
-
-      // 切到單字庫分頁且尚未載入資料時，自動向後端讀取一次
-      if (!isExtract && !document.getElementById("savedList").innerHTML.trim()) {
-        loadSavedWords();
-      }
-    }
-
-    
-    // 處理檔案選取或貼上後的預覽顯示
-    function handleFileSelect(file) {
-      if (!file) return;
-      selectedFile = file;
-      const pasteZone = document.getElementById("pasteZone");
-      const pasteHint = document.getElementById("pasteHint");
-      const imgPreview = document.getElementById("imgPreview");
-
-      pasteZone.classList.add("has-file");
-      pasteHint.textContent = `✅ 已載入：${file.name || "剪貼簿截圖"} (${(file.size / 1024).toFixed(1)} KB)`;
-
-      if (file.type.startsWith("image/")) {
-        if (imgPreview.src.startsWith("blob:")) {
-          URL.revokeObjectURL(imgPreview.src);
-        }
-        imgPreview.src = URL.createObjectURL(file);
-        imgPreview.style.display = "block";
-      } else {
-        if (imgPreview.src.startsWith("blob:")) {
-          URL.revokeObjectURL(imgPreview.src);
-        }
-        imgPreview.removeAttribute("src");
-        imgPreview.style.display = "none";
-      }
-    }
-
-    // 監聽整個網頁的「貼上 (Paste)」事件
-    window.addEventListener("paste", (event) => {
-      const items = event.clipboardData?.items;
-      if (!items) return;
-
-      for (const item of items) {
-        if (item.type.startsWith("image/")) {
-          const blob = item.getAsFile();
-          // 幫剪貼簿截圖補上標準檔名與副檔名（例如 pasted_image.png）
-          const ext = item.type.split("/")[1] || "png";
-          const file = new File([blob], `pasted_image.${ext}`, { type: item.type });
-          handleFileSelect(file);
-          break;
-        }
-      }
-    });
-
-    function renderWords(containerId, words, allowDelete = false) {
-      const container = document.getElementById(containerId);
-      if (!words || words.length === 0) {
-        container.innerHTML = "<p style='color:#6b7280;'>目前沒有資料</p>";
-        return;
-      }
-      container.innerHTML = words.map((w, idx) => `
-        <div class="word-item">
-          ${!allowDelete ? `<input type="checkbox" class="word-check" data-index="${idx}" checked />` : ""}
-          <div class="word-content">
-            <span class="word-num">${idx + 1}.</span><strong>${w.word}</strong> <em>(${w.speech})</em> — ${w.meaning}<br/>
-            <small>例句：${w.example}<br/>翻譯：${w.example_trans}</small>
-          </div>
-          ${allowDelete ? `<button class="del-btn" onclick="deleteWord('${encodeURIComponent(w.word)}', '${encodeURIComponent(w.meaning)}')">刪除</button>` : ""}
-        </div>
-      `).join("");
-    }
-
-
-    function clearPreviewList() {
-      latestExtractedData = null;
-      document.getElementById("previewList").innerHTML = "";
-      document.getElementById("saveBtn").disabled = true;
-      document.getElementById("statusBox").textContent = "已清空列表，準備就緒（支援直接貼上剪貼簿圖片）";
-    }
-    
-
-    async function extractWords() {
-      const statusBox = document.getElementById("statusBox");
-      const extractBtn = document.getElementById("extractBtn");
-      const saveBtn = document.getElementById("saveBtn");
-
-      if (!selectedFile) return alert("請先貼上截圖，或點擊上方藍色框選擇 PDF / 圖片！");
-
-      // 先記住目前畫面上已勾選的索引，避免重繪列表後把取消勾選的項目又勾回去
-      const prevList = latestExtractedData?.vocabularylist || [];
-      const uncheckedSet = new Set(
-        Array.from(document.querySelectorAll("#previewList .word-check"))
-          .filter((el) => !el.checked)
-          .map((el) => Number(el.dataset.index))
-      );
-
-      const formData = new FormData();
-      formData.append("file", selectedFile);
-
-      // 把目前畫面上的單字逐筆寫入 multipart 的 avoid_words_list 陣列欄位
-      for (const item of prevList) {
-        if (item.word) {
-          formData.append("avoid_words_list", item.word);
-        }
-      }
-
-      extractBtn.disabled = true;
-      saveBtn.disabled = true;
-      statusBox.textContent = "Gemini 正在分析文件，請稍候...";
-
-      try {
-        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/extract-words`, {
-          method: "POST",
-          headers: getHeaders(false),
-          body: formData
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "抽取失敗");
-
-        const newWords = data.vocabularylist || [];
-        const mergedList = [...prevList, ...newWords];
-
-        latestExtractedData = {
-          ...data,
-          vocabularylist: mergedList
-        };
-
-        renderWords("previewList", mergedList, false);
-
-        // 還原舊單字原本的勾選狀態（新接上的單字預設為勾選）
-        document.querySelectorAll("#previewList .word-check").forEach((el) => {
-          const idx = Number(el.dataset.index);
-          if (uncheckedSet.has(idx)) {
-            el.checked = false;
-          }
-        });
-
-        // 自動捲動到列表底部方便直接看到新接上的單字
-        const previewList = document.getElementById("previewList");
-        previewList.scrollTop = previewList.scrollHeight;
-
-        statusBox.textContent = `抽取成功！新增 ${newWords.length} 個單字，目前畫面共 ${mergedList.length} 個。`;
-        saveBtn.disabled = mergedList.length === 0;
-      } catch (err) {
-        statusBox.textContent = "錯誤：" + err.message;
-        saveBtn.disabled = prevList.length === 0;
-      } finally {
-        extractBtn.disabled = false;
-      }
-    }
-
-    async function saveWords() {
-      if (!latestExtractedData) return;
-      const checkedIndices = Array.from(
-        document.querySelectorAll("#previewList .word-check:checked")
-      ).map((el) => Number(el.dataset.index));
-
-      if (checkedIndices.length === 0) {
-        return alert("請至少勾選一個要存入的單字！");
-      }
-
-      const payload = {
-        ...latestExtractedData,
-        vocabularylist: checkedIndices.map((i) => latestExtractedData.vocabularylist[i])
-      };
-
-      const statusBox = document.getElementById("statusBox");
-      const saveBtn = document.getElementById("saveBtn");
-
-      saveBtn.disabled = true;
-      statusBox.textContent = "正在寫入 MySQL...";
-
-      try {
-        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
-          method: "POST",
-          headers: getHeaders(true),
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "寫入失敗");
-
-        statusBox.textContent = `寫入完成！本次勾選 ${checkedIndices.length} 個，實際新增 ${data.vocabularylist.length} 個新單字（重複單字已自動略過）。`;
-        loadSavedWords();
-      } catch (err) {
-        statusBox.textContent = "寫入錯誤：" + err.message;
-        saveBtn.disabled = false;
-      }
-    }
-
-
-    async function loadSavedWords() {
-      const container = document.getElementById("savedList");
-      container.innerHTML = "<p>讀取中...</p>";
-      try {
-        const res = await fetch(`${baseUrlInput.value.trim().replace(/\/$/, "")}/words`, {
-          headers: getHeaders(false)
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "讀取失敗");
-        renderWords("savedList", data.vocabularylist, true);
-      } catch (err) {
-        container.innerHTML = `<p style="color:#dc2626;">讀取錯誤：${err.message}</p>`;
-      }
-    }
-    async function deleteWord(encodedWord, encodedMeaning) {
-      if (!confirm("確定要刪除這個單字嗎？")) return;
-      try {
-        const baseUrl = baseUrlInput.value.trim().replace(/\/$/, "");
-        const res = await fetch(`${baseUrl}/words?word=${encodedWord}&meaning=${encodedMeaning}`, {
-          method: "DELETE",
-          headers: getHeaders(false)
-        });
-        if (!res.ok) {
-          const data = await res.json();
-          throw new Error(data.detail || "刪除失敗");
-        }
-        loadSavedWords();
-      } catch (err) {
-        alert("刪除錯誤：" + err.message);
-      }
-    }
-  </script>
+<div class="header-row">
+<h2 id="appTitle">DocuVocabulary AI ■■■■■</h2>
+<select id="langSelect" onchange="setLanguage(this.value)" aria-label="Language">
+<option value="zh-Hant">■■■■</option>
+<option value="en">English</option>
+<option value="de">Deutsch</option>
+</select>
+</div>
+<div class="card config-card">
+<div class="field">
+<label id="apiUrlLabel" for="baseUrl">API ■■</label>
+<input id="baseUrl" type="url" placeholder="https://your-api.example.com" autocomplete="url" />
+</div>
+<div class="field">
+■ 3 ■
+<label id="secretLabel" for="secret">■■■■ (X-App-Secret)</label>
+<input id="secret" type="password" placeholder="■■■■ APP_SECRET" autocomplete="off" />
+</div>
+</div>
+<div class="tabs">
+<button id="tabBtnExtract" type="button" class="tab-btn active" onclick="switchTab('extract')">1. ■■■■■■■■■■■</button>
+<button id="tabBtnSaved" type="button" class="tab-btn" onclick="switchTab('saved')">2. MySQL ■■■■■■</button>
+</div>
+<div id="tabExtract" class="card tab-panel active">
+<div class="status-row">
+<p id="statusBox" class="status" role="status" aria-live="polite">■■■■■■■■■■■■■■■■■</p>
+<button id="clearBtn" type="button" class="clear-btn" onclick="clearPreviewList()">■■■■</button>
+</div>
+<div id="previewList"></div>
+<div id="pasteZone" class="paste-zone" onclick="document.getElementById('fileInput').click()">
+<img id="imgPreview" alt="■■■■" />
+<div id="pasteHint">■ ■■■ <strong>Command + V</strong>■■ Ctrl + V■■■■■■■■■■■■■ PDF / ■■</div>
+</div>
+<input
+id="fileInput"
+type="file"
+accept="application/pdf,image/jpeg,image/png,image/webp"
+hidden
+onchange="handleFileSelect(this.files[0])"
+/>
+</div>
+<button id="extractBtn" type="button" onclick="extractWords()">■■ Gemini ■■■■</button>
+<button id="saveBtn" type="button" class="save-btn" onclick="saveWords()" disabled>■■■■■■■■■ MySQL</button>
+<div id="tabSaved" class="card tab-panel">
+<button id="refreshSavedBtn" type="button" class="list-btn" onclick="loadSavedWords()">■■■■■■■■■</button>
+<div id="savedList"></div>
+</div>
+<script>
+"use strict";
+const I18N = {
+"zh-Hant": {
+appTitle: "DocuVocabulary AI ■■■■■",
+apiUrlLabel: "API ■■",
+secretLabel: "■■■■ (X-App-Secret)",
+secretPlaceholder: "■■■■ APP_SECRET",
+tabExtract: "1. ■■■■■■■■■■■",
+tabSaved: "2. MySQL ■■■■■■",
+statusReady: "■■■■■■■■■■■■■■■■■",
+statusCleared: "■■■■■■■■■■■■■■■■■■■■■■■",
+clearBtn: "■■■■",
+pasteHintHtml: '■ ■■■ <strong>Command + V</strong>■■ Ctrl + V■■■■■■■■■■■■■ PDF / ■■',
+fileLoaded: "■ ■■■■{name} ({size} KB)",
+clipboardFallback: "■■■■■",
+extractBtn: "■■ Gemini ■■■■",
+saveBtn: "■■■■■■■■■ MySQL",
+refreshSavedBtn: "■■■■■■■■■",
+emptyList: "■■■■■■",
+exampleLabel: "■■■",
+transLabel: "■■■",
+deleteBtn: "■■",
+loading: "■■■...",
+analyzing: "Gemini ■■■■■■■■■■...",
+saving: "■■■■ MySQL...",
+needFile: "■■■■■■■■■■■■■■■■ PDF / ■■■",
+needCheck: "■■■■■■■■■■■■■■",
+needConfig: "■■■■■■■ API ■■■■■■■■",
+confirmDelete: "■■■■■■■■■■■",
+extractSuccess: "■■■■■■■ {added} ■■■■■■■■■ {total} ■■",
+saveSuccess: "■■■■■■■■■ {checked} ■■■■■■ {saved} ■■■■■■■■■■■■■■■■",
+errPrefix: "■■■",
+saveErrPrefix: "■■■■■",
+loadErrPrefix: "■■■■■",
+delErrPrefix: "■■■■■"
+},
+■ 4 ■
+en: {
+appTitle: "DocuVocabulary AI German Notebook",
+apiUrlLabel: "API URL",
+secretLabel: "Secret Key (X-App-Secret)",
+secretPlaceholder: "Enter your APP_SECRET",
+tabExtract: "1. Upload or Paste to Extract",
+tabSaved: "2. Saved MySQL Vocabulary",
+statusReady: "Ready (supports pasting clipboard images directly)",
+statusCleared: "List cleared. Ready (supports pasting clipboard images)",
+clearBtn: "Clear List",
+pasteHintHtml: '■ Press <strong>Command + V</strong> (or Ctrl + V) to paste a screenshot, or click to select PDF / image',
+fileLoaded: "■ Loaded: {name} ({size} KB)",
+clipboardFallback: "Clipboard screenshot",
+extractBtn: "Extract Words with Gemini",
+saveBtn: "Save Selected Words to MySQL",
+refreshSavedBtn: "Refresh Saved Words",
+emptyList: "No entries yet",
+exampleLabel: "Example: ",
+transLabel: "Translation: ",
+deleteBtn: "Delete",
+loading: "Loading...",
+analyzing: "Gemini is analyzing the file, please wait...",
+saving: "Saving to MySQL...",
+needFile: "Please paste a screenshot or select a PDF / image first!",
+needCheck: "Please check at least one word to save!",
+needConfig: "Please enter a valid API URL and secret key first.",
+confirmDelete: "Delete this word?",
+extractSuccess: "Extracted {added} new words ({total} total in list).",
+saveSuccess: "Saved! Selected {checked}, inserted {saved} new words (duplicates skipped).",
+errPrefix: "Error: ",
+saveErrPrefix: "Save error: ",
+loadErrPrefix: "Load error: ",
+delErrPrefix: "Delete error: "
+},
+de: {
+appTitle: "DocuVocabulary AI Vokabelheft",
+apiUrlLabel: "API-URL",
+secretLabel: "Geheimschlüssel (X-App-Secret)",
+secretPlaceholder: "APP_SECRET eingeben",
+tabExtract: "1. Datei hochladen / einfügen",
+tabSaved: "2. Gespeicherte MySQL-Vokabeln",
+statusReady: "Bereit (Zwischenablage-Bilder direkt einfügbar)",
+statusCleared: "Liste geleert. Bereit zum Einfügen",
+clearBtn: "Liste leeren",
+pasteHintHtml: '■ Mit Command + V (oder Strg + V) Screenshot einfügen oder klicken für PDF / Bild',
+fileLoaded: "■ Geladen: {name} ({size} KB)",
+clipboardFallback: "Zwischenablage-Screenshot",
+extractBtn: "Vokabeln mit Gemini extrahieren",
+saveBtn: "Auswahl in MySQL speichern",
+refreshSavedBtn: "Gespeicherte Vokabeln aktualisieren",
+emptyList: "Keine Einträge vorhanden",
+exampleLabel: "Beispiel: ",
+transLabel: "Übersetzung: ",
+deleteBtn: "Löschen",
+loading: "Wird geladen...",
+analyzing: "Gemini analysiert die Datei, bitte warten...",
+saving: "Wird in MySQL gespeichert...",
+needFile: "Bitte zuerst einen Screenshot einfügen oder eine PDF-/Bilddatei wählen!",
+needCheck: "Bitte mindestens eine Vokabel auswählen!",
+needConfig: "Bitte eine gültige API-URL und den Geheimschlüssel eingeben.",
+confirmDelete: "Diese Vokabel wirklich löschen?",
+extractSuccess: "{added} neue Vokabeln extrahiert ({total} insgesamt).",
+saveSuccess: "Gespeichert! {checked} gewählt, {saved} neu hinzugefügt (Duplikate übersprungen).",
+errPrefix: "Fehler: ",
+saveErrPrefix: "Speicherfehler: ",
+loadErrPrefix: "Ladefehler: ",
+delErrPrefix: "Löschfehler: "
+}
+};
+let currentLang = localStorage.getItem("vocab_ui_lang") || "zh-Hant";
+if (!I18N[currentLang]) currentLang = "zh-Hant";
+let latestExtractedData = null;
+■ 5 ■
+let selectedFile = null;
+let savedWordsCache = [];
+let statusState = { key: "statusReady", vars: {} };
+const baseUrlInput = document.getElementById("baseUrl");
+const secretInput = document.getElementById("secret");
+const fileInput = document.getElementById("fileInput");
+const pasteZone = document.getElementById("pasteZone");
+const pasteHint = document.getElementById("pasteHint");
+const imgPreview = document.getElementById("imgPreview");
+const previewList = document.getElementById("previewList");
+const savedList = document.getElementById("savedList");
+const extractBtn = document.getElementById("extractBtn");
+const saveBtn = document.getElementById("saveBtn");
+const refreshSavedBtn = document.getElementById("refreshSavedBtn");
+baseUrlInput.value = localStorage.getItem("vocab_api_url") || "http://127.0.0.1:8000";
+secretInput.value = localStorage.getItem("vocab_api_secret") || "";
+function t(key, vars = {}) {
+let result = I18N[currentLang]?.[key] ?? I18N["zh-Hant"][key] ?? key;
+for (const [name, value] of Object.entries(vars)) {
+result = result.replaceAll(`{${name}}`, String(value));
+}
+return result;
+function setStatus(key, vars = {}) {
+statusState = { key, vars };
+document.getElementById("statusBox").textContent = t(key, vars);
+}
+}
+function escapeHtml(value) {
+return String(value ?? "")
+.replaceAll("&", "&amp;")
+.replaceAll("<", "&lt;")
+.replaceAll(">", "&gt;")
+.replaceAll('"', "&quot;")
+.replaceAll("'", "&#39;");
+}
+function getBaseUrl() {
+const rawUrl = baseUrlInput.value.trim();
+if (!rawUrl) throw new Error(t("needConfig"));
+let parsed;
+try {
+} catch {
+parsed = new URL(rawUrl);
+throw new Error(t("needConfig"));
+}
+if (!["http:", "https:"].includes(parsed.protocol)) {
+throw new Error(t("needConfig"));
+}
+if (!secretInput.value.trim()) throw new Error(t("needConfig"));
+return rawUrl.replace(/\/+$/, "");
+}
+function saveConfig() {
+localStorage.setItem("vocab_api_url", baseUrlInput.value.trim().replace(/\/+$/, ""));
+localStorage.setItem("vocab_api_secret", secretInput.value);
+}
+function getHeaders(isJson = false) {
+saveConfig();
+const headers = { "X-App-Secret": secretInput.value };
+if (isJson) headers["Content-Type"] = "application/json";
+return headers;
+}
+async function readResponse(res) {
+const text = await res.text();
+if (!text) return {};
+try {
+■ 6 ■
+return JSON.parse(text);
+} catch {
+return { detail: text };
+}
+}
+function setLanguage(lang) {
+if (!I18N[lang]) return;
+currentLang = lang;
+localStorage.setItem("vocab_ui_lang", lang);
+document.documentElement.lang = lang;
+document.getElementById("langSelect").value = lang;
+document.title = t("appTitle");
+document.getElementById("appTitle").textContent = t("appTitle");
+document.getElementById("apiUrlLabel").textContent = t("apiUrlLabel");
+document.getElementById("secretLabel").textContent = t("secretLabel");
+secretInput.placeholder = t("secretPlaceholder");
+document.getElementById("tabBtnExtract").textContent = t("tabExtract");
+document.getElementById("tabBtnSaved").textContent = t("tabSaved");
+document.getElementById("clearBtn").textContent = t("clearBtn");
+extractBtn.textContent = t("extractBtn");
+saveBtn.textContent = t("saveBtn");
+refreshSavedBtn.textContent = t("refreshSavedBtn");
+if (selectedFile) {
+pasteHint.textContent = t("fileLoaded", {
+name: selectedFile.name || t("clipboardFallback"),
+size: (selectedFile.size / 1024).toFixed(1)
+});
+} else {
+pasteHint.innerHTML = t("pasteHintHtml");
+}
+document.getElementById("statusBox").textContent = t(statusState.key, statusState.vars);
+if (latestExtractedData) {
+const unchecked = getUncheckedPreviewIndices();
+renderWords("previewList", latestExtractedData.vocabularylist, false, unchecked);
+}
+if (savedWordsCache.length > 0) {
+renderWords("savedList", savedWordsCache, true);
+}
+}
+function getUncheckedPreviewIndices() {
+return new Set(
+Array.from(document.querySelectorAll("#previewList .word-check"))
+.filter((checkbox) => !checkbox.checked)
+.map((checkbox) => Number(checkbox.dataset.index))
+);
+}
+function switchTab(tab) {
+const showExtract = tab === "extract";
+document.getElementById("tabExtract").classList.toggle("active", showExtract);
+document.getElementById("tabSaved").classList.toggle("active", !showExtract);
+document.getElementById("tabBtnExtract").classList.toggle("active", showExtract);
+document.getElementById("tabBtnSaved").classList.toggle("active", !showExtract);
+if (!showExtract && !savedList.dataset.loaded) loadSavedWords();
+}
+function handleFileSelect(file) {
+if (!file) return;
+const allowedTypes = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+if (!allowedTypes.includes(file.type)) {
+alert(t("needFile"));
+fileInput.value = "";
+return;
+}
+selectedFile = file;
+pasteZone.classList.add("has-file");
+pasteHint.textContent = t("fileLoaded", {
+name: file.name || t("clipboardFallback"),
+■ 7 ■
+size: (file.size / 1024).toFixed(1)
+});
+if (imgPreview.src.startsWith("blob:")) URL.revokeObjectURL(imgPreview.src);
+if (file.type.startsWith("image/")) {
+imgPreview.src = URL.createObjectURL(file);
+imgPreview.style.display = "block";
+} else {
+imgPreview.removeAttribute("src");
+imgPreview.style.display = "none";
+}
+}
+window.addEventListener("paste", (event) => {
+const items = event.clipboardData?.items;
+if (!items) return;
+for (const item of items) {
+if (item.type.startsWith("image/")) {
+const blob = item.getAsFile();
+if (!blob) continue;
+const extension = item.type.split("/")[1] || "png";
+const file = new File([blob], `pasted_image.${extension}`, { type: item.type });
+handleFileSelect(file);
+break;
+}
+}
+});
+function renderWords(containerId, words, allowDelete = false, uncheckedIndices = new Set()) {
+const container = document.getElementById(containerId);
+if (!Array.isArray(words) || words.length === 0) {
+container.innerHTML = `<p style="color:#6b7280;">${escapeHtml(t("emptyList"))}</p>`;
+return;
+}
+container.innerHTML = words.map((word, index) => {
+const checkboxHtml = allowDelete
+? ""
+: `<input class="word-check" type="checkbox" data-index="${index}" aria-label="Select ${escapeHtml(word.word)}" ${uncheckedIndices.has(index) ? "" : "checked"} />`;
+const deleteHtml = allowDelete
+? `<button type="button" class="del-btn" data-index="${index}">${escapeHtml(t("deleteBtn"))}</button>`
+: "";
+return `
+<div class="word-item">
+${checkboxHtml}
+<div class="word-content">
+<span class="word-num">${index + 1}.</span>
+<strong>${escapeHtml(word.word)}</strong>
+<em>(${escapeHtml(word.speech)})</em> — ${escapeHtml(word.meaning)}
+<br />
+<small>${escapeHtml(t("exampleLabel"))}${escapeHtml(word.example)}<br />
+${escapeHtml(t("transLabel"))}${escapeHtml(word.example_trans)}</small>
+</div>
+${deleteHtml}
+</div>`;
+}).join("");
+if (allowDelete) {
+container.querySelectorAll(".del-btn").forEach((button) => {
+button.addEventListener("click", () => {
+const item = words[Number(button.dataset.index)];
+if (item) deleteWord(item.word, item.meaning);
+});
+});
+}
+}
+function clearPreviewList() {
+latestExtractedData = null;
+previewList.innerHTML = "";
+saveBtn.disabled = true;
+setStatus("statusCleared");
+■ 8 ■
+}
+async function extractWords() {
+if (!selectedFile) {
+alert(t("needFile"));
+return;
+}
+let baseUrl;
+try {
+baseUrl = getBaseUrl();
+} catch (error) {
+setStatus("errPrefix");
+document.getElementById("statusBox").textContent = t("errPrefix") + error.message;
+return;
+}
+const previousList = latestExtractedData?.vocabularylist || [];
+const uncheckedIndices = getUncheckedPreviewIndices();
+const formData = new FormData();
+formData.append("file", selectedFile);
+for (const item of previousList) {
+if (item.word) formData.append("avoid_words_list", item.word);
+}
+extractBtn.disabled = true;
+saveBtn.disabled = true;
+setStatus("analyzing");
+try {
+const response = await fetch(`${baseUrl}/extract-words`, {
+method: "POST",
+headers: getHeaders(false),
+body: formData
+});
+const data = await readResponse(response);
+if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+const newWords = Array.isArray(data.vocabularylist) ? data.vocabularylist : [];
+const mergedList = [...previousList, ...newWords];
+latestExtractedData = { ...data, vocabularylist: mergedList };
+renderWords("previewList", mergedList, false, uncheckedIndices);
+previewList.scrollTop = previewList.scrollHeight;
+setStatus("extractSuccess", { added: newWords.length, total: mergedList.length });
+saveBtn.disabled = mergedList.length === 0;
+} catch (error) {
+statusState = { key: "errPrefix", vars: {} };
+document.getElementById("statusBox").textContent = t("errPrefix") + error.message;
+saveBtn.disabled = previousList.length === 0;
+} finally {
+extractBtn.disabled = false;
+}
+}
+async function saveWords() {
+if (!latestExtractedData) return;
+let baseUrl;
+try {
+baseUrl = getBaseUrl();
+} catch (error) {
+return;
+document.getElementById("statusBox").textContent = t("saveErrPrefix") + error.message;
+}
+const checkedIndices = Array.from(
+document.querySelectorAll("#previewList .word-check:checked")
+).map((checkbox) => Number(checkbox.dataset.index));
+if (checkedIndices.length === 0) {
+alert(t("needCheck"));
+return;
+}
+const payload = {
+■ 9 ■
+...latestExtractedData,
+vocabularylist: checkedIndices.map((index) => latestExtractedData.vocabularylist[index])
+};
+saveBtn.disabled = true;
+setStatus("saving");
+try {
+const response = await fetch(`${baseUrl}/words`, {
+method: "POST",
+headers: getHeaders(true),
+body: JSON.stringify(payload)
+});
+const data = await readResponse(response);
+if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+const savedCount = Array.isArray(data.vocabularylist) ? data.vocabularylist.length : 0;
+setStatus("saveSuccess", { checked: checkedIndices.length, saved: savedCount });
+await loadSavedWords();
+} catch (error) {
+statusState = { key: "saveErrPrefix", vars: {} };
+document.getElementById("statusBox").textContent = t("saveErrPrefix") + error.message;
+saveBtn.disabled = false;
+}
+}
+async function loadSavedWords() {
+let baseUrl;
+try {
+baseUrl = getBaseUrl();
+} catch (error) {
+return;
+savedList.innerHTML = `<p style="color:#dc2626;">${escapeHtml(t("loadErrPrefix") + error.message)}</p>`;
+}
+savedList.innerHTML = `<p>${escapeHtml(t("loading"))}</p>`;
+refreshSavedBtn.disabled = true;
+try {
+const response = await fetch(`${baseUrl}/words`, {
+method: "GET",
+headers: getHeaders(false)
+});
+const data = await readResponse(response);
+if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+savedWordsCache = Array.isArray(data.vocabularylist) ? data.vocabularylist : [];
+savedList.dataset.loaded = "true";
+renderWords("savedList", savedWordsCache, true);
+} catch (error) {
+savedList.innerHTML = `<p style="color:#dc2626;">${escapeHtml(t("loadErrPrefix") + error.message)}</p>`;
+} finally {
+refreshSavedBtn.disabled = false;
+}
+}
+async function deleteWord(word, meaning) {
+if (!confirm(t("confirmDelete"))) return;
+let baseUrl;
+try {
+baseUrl = getBaseUrl();
+} catch (error) {
+alert(t("delErrPrefix") + error.message);
+return;
+}
+try {
+const params = new URLSearchParams({ word, meaning });
+const response = await fetch(`${baseUrl}/words?${params.toString()}`, {
+method: "DELETE",
+headers: getHeaders(false)
+});
+■ 10 ■
+const data = await readResponse(response);
+if (!response.ok) throw new Error(data.detail || `HTTP ${response.status}`);
+await loadSavedWords();
+} catch (error) {
+alert(t("delErrPrefix") + error.message);
+}
+}
+setLanguage(currentLang);
+</script>
 </body>
 </html>
