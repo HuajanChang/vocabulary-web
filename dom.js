@@ -66,6 +66,8 @@ export function applyStaticTranslations(lang) {
   document.getElementById("extractBtn").textContent = t("extractBtn");
   document.getElementById("saveBtn").textContent = t("saveBtn");
   document.getElementById("refreshSavedBtn").textContent = t("refreshSavedBtn");
+  document.getElementById("langLabel").textContent = t("langLabel");
+
 }
 
 export function updatePasteHint(pasteHintEl, file) {

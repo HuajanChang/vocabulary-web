@@ -29,6 +29,25 @@ body {
   cursor: pointer;
 }
 
+.lang-control {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.lang-control label {
+  display: inline-block;
+  width: auto;
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: #4b5563;
+  white-space: nowrap;
+}
+
 .card {
   border: 1px solid #e5e7eb;
   border-radius: 10px;

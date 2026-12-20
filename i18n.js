@@ -1,5 +1,6 @@
 export const I18N = {
   "zh-Hant": {
+    langLabel: "語言",
     appTitle: "DocuVocabulary AI 德文單字本",
     apiUrlLabel: "API 網址",
     secretLabel: "驗證密碼 (X-App-Secret)",
@@ -41,6 +42,7 @@ export const I18N = {
     delErrPrefix: "刪除錯誤："
   },
   en: {
+    langLabel: "Language",
     appTitle: "DocuVocabulary AI German Notebook",
     apiUrlLabel: "API URL",
     secretLabel: "Secret Key (X-App-Secret)",
@@ -82,6 +84,7 @@ export const I18N = {
     delErrPrefix: "Delete error: "
   },
   de: {
+    langLabel: "Sprache",
     appTitle: "DocuVocabulary AI Vokabelheft",
     apiUrlLabel: "API-URL",
     secretLabel: "Geheimschlüssel (X-App-Secret)",

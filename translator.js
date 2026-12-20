@@ -1,6 +1,7 @@
 import { APP_CONFIG } from "./config.js";
 import { I18N } from "./i18n.js";
 
+
 let currentLang =
   localStorage.getItem(APP_CONFIG.storageKeys.lang) || APP_CONFIG.defaultLang;
 if (!I18N[currentLang]) {
