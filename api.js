@@ -10,6 +10,7 @@ export async function extractWordsRequest({
   baseUrl,
   secret,
   file,
+  learnLanguage = "german", // 新增語言參數
   avoidWords = [],
   fallbackError = "Extraction failed"
 }) {
@@ -22,7 +23,8 @@ export async function extractWordsRequest({
     }
   }
 
-  const res = await fetch(`${baseUrl}/extract-words`, {
+  // 將 learnLanguage 帶入路徑參數
+  const res = await fetch(`${baseUrl}/extract-words/${learnLanguage}`, {
     method: "POST",
     headers: buildHeaders(secret, false),
     body: formData
@@ -51,9 +53,11 @@ export async function saveWordsRequest({
 export async function fetchSavedWordsRequest({
   baseUrl,
   secret,
+  learnLanguage = "german", // 新增語言參數
   fallbackError = "Load failed"
 }) {
-  const res = await fetch(`${baseUrl}/words`, {
+  // 將 learnLanguage 帶入路徑參數
+  const res = await fetch(`${baseUrl}/words/${learnLanguage}`, {
     headers: buildHeaders(secret, false)
   });
   const data = await res.json();
@@ -66,9 +70,11 @@ export async function deleteWordRequest({
   secret,
   word,
   meaning,
+  learnLanguage = "german", // 新增語言參數
   fallbackError = "Delete failed"
 }) {
-  const query = `word=${encodeURIComponent(word)}&meaning=${encodeURIComponent(meaning)}`;
+  // 在 Query String 補上 learn_language
+  const query = `word=${encodeURIComponent(word)}&meaning=${encodeURIComponent(meaning)}&learn_language=${encodeURIComponent(learnLanguage)}`;
   const res = await fetch(`${baseUrl}/words?${query}`, {
     method: "DELETE",
     headers: buildHeaders(secret, false)

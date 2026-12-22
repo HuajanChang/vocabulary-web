@@ -17,6 +17,7 @@ import {
   showErrorMessage
 } from "./dom.js";
 
+let currentLanguage = "german";
 let latestExtractedData = null;
 let selectedFile = null;
 let savedWordsCache = [];
@@ -54,6 +55,7 @@ function setLanguage(lang) {
   if (!saveLanguage(lang)) return;
   langSelect.value = lang;
   applyStaticTranslations(lang);
+  updateAppTitle(); // 切換介面語言時，確保標題維持在正確的學習語言
   updatePasteHint(pasteHint, selectedFile);
 
   if (!latestExtractedData) {
@@ -107,6 +109,14 @@ function clearPreviewList() {
   statusBox.textContent = t("statusCleared");
 }
 
+// 1. 新增更新標題的輔助函式
+function updateAppTitle() {
+  const titleKey = `appTitle_${currentLanguage}`; // 會變成 "appTitle_german" 或 "appTitle_english"
+  const newTitle = t(titleKey);
+  document.getElementById("appTitle").textContent = newTitle;
+  document.title = newTitle; // 同步更新瀏覽器分頁標籤的文字
+}
+
 async function extractWords() {
   if (!selectedFile) {
     alert(t("needFile"));
@@ -126,6 +136,7 @@ async function extractWords() {
       baseUrl: getNormalizedBaseUrl(),
       secret: secretInput.value,
       file: selectedFile,
+      learnLanguage: currentLanguage, // 1. 傳入目前選擇的學習語言
       avoidWords: prevList.map((item) => item.word),
       fallbackError: t("extractFailed")
     });
@@ -196,6 +207,7 @@ async function loadSavedWords() {
     const data = await fetchSavedWordsRequest({
       baseUrl: getNormalizedBaseUrl(),
       secret: secretInput.value,
+      learnLanguage: currentLanguage, // 2. 傳入目前選擇的學習語言
       fallbackError: t("loadFailed")
     });
     hasLoadedSavedOnce = true;
@@ -217,6 +229,7 @@ async function deleteWordAtIndex(index) {
       secret: secretInput.value,
       word: entry.word,
       meaning: entry.meaning,
+      learnLanguage: currentLanguage, // 3. 傳入目前選擇的學習語言
       fallbackError: t("deleteFailed")
     });
     loadSavedWords();
@@ -258,6 +271,32 @@ window.addEventListener("paste", (event) => {
       types: types.join(", ") || t("noTypes")
     });
   }
+});
+
+// 監聽國旗語言切換按鈕
+document.querySelectorAll(".lang-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    // 若點擊的是目前已經選中的語言，則不做重複動作
+    if (btn.dataset.lang === currentLanguage) return;
+
+    document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+
+    currentLanguage = btn.dataset.lang;
+    updateAppTitle(); // 點擊國旗時立刻更新標題
+    hasLoadedSavedOnce = false; // 標記尚未載入新語言的單字庫
+
+    // 清空上一個語言尚未儲存的抽取預覽
+    if (latestExtractedData) {
+      clearPreviewList();
+    }
+
+    // 如果使用者目前正停留在「已儲存單字庫」分頁，立刻重新載入新語言的單字
+    const isSavedTabActive = document.getElementById("tabSaved").classList.contains("active");
+    if (isSavedTabActive) {
+      loadSavedWords();
+    }
+  });
 });
 
 setLanguage(getLanguage());

@@ -1,6 +1,8 @@
 export const I18N = {
   "zh-Hant": {
-    langLabel: "語言",
+    langLabel: "介面語言",
+    appTitle_german: "DocuVocabulary AI 德文單字本",
+    appTitle_english: "DocuVocabulary AI 英文單字本",
     appTitle: "DocuVocabulary AI 德文單字本",
     apiUrlLabel: "API 網址",
     secretLabel: "驗證密碼 (X-App-Secret)",
@@ -43,7 +45,8 @@ export const I18N = {
   },
   en: {
     langLabel: "Language",
-    appTitle: "DocuVocabulary AI German Notebook",
+    appTitle_german: "DocuVocabulary AI German Notebook",
+    appTitle_english: "DocuVocabulary AI English Notebook",
     apiUrlLabel: "API URL",
     secretLabel: "Secret Key (X-App-Secret)",
     secretPlaceholder: "Enter your APP_SECRET",
@@ -85,7 +88,8 @@ export const I18N = {
   },
   de: {
     langLabel: "Sprache",
-    appTitle: "DocuVocabulary AI Vokabelheft",
+    appTitle_german: "DocuVocabulary AI Deutsch-Vokabelheft",
+    appTitle_english: "DocuVocabulary AI Englisch-Vokabelheft",
     apiUrlLabel: "API-URL",
     secretLabel: "Geheimschlüssel (X-App-Secret)",
     secretPlaceholder: "APP_SECRET eingeben",

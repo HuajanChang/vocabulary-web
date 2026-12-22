@@ -3,21 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocuVocabulary AI 德文單字本</title>
+  <title>DocuVocabulary AI 單字本</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <h2 id="appTitle">DocuVocabulary AI 德文單字本</h2>
   <div class="header-row">
-    <h2 id="appTitle">DocuVocabulary AI 德文單字本</h2>
-    <div class="lang-control">
-      <label id="langLabel" for="langSelect">語言</label>
-      <select id="langSelect">
-        <option value="zh-Hant">繁體中文</option>
-        <option value="en">English</option>
-        <option value="de">Deutsch</option>
-      </select>
-    </div>
+    <div class="header-controls">
+      <!-- 1. 學習語言（國旗切換） -->
+      <div class="language-switcher">
+        <button type="button" class="lang-btn active" data-lang="german" title="德文 (German)">🇩🇪</button>
+        <button type="button" class="lang-btn" data-lang="english" title="英文 (English)">🇬🇧</button>
+      </div>
 
+      <!-- 2. 介面語言（原本的選單） -->
+      <div class="lang-control">
+        <label id="langLabel" for="langSelect">語言</label>
+        <select id="langSelect">
+          <option value="zh-Hant">繁體中文</option>
+          <option value="en">English</option>
+          <option value="de">Deutsch</option>
+        </select>
+      </div>
+    </div>
   </div>
 
   <div class="card config-card">
@@ -68,3 +76,4 @@
   <script type="module" src="./app.js"></script>
 </body>
 </html>
+ 

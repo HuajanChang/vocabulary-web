@@ -274,3 +274,49 @@ button.clear-btn {
   flex: 1;
   min-width: 0;
 }
+/* 確保標題列左右兩端對齊 */
+.header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* 右上角控制項群組：讓國旗與介面語言選單並排 */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 國旗按鈕群組（移除原本的 margin-bottom，避免高度偏掉） */
+.language-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 0;
+}
+
+.language-switcher .lang-btn {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 20px;
+  line-height: 1;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: #f1f3f5;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: all 0.2s;
+}
+
+.language-switcher .lang-btn:hover {
+  opacity: 0.85;
+}
+
+.language-switcher .lang-btn.active {
+  opacity: 1;
+  background: #e7f1ff;
+  border-color: #007bff;
+}
